@@ -142,67 +142,60 @@ export default function HrAttendancePage() {
         {tab === 'employees' && <MgrDataTable columns={empCols} data={employees} loading={loading} />}
 
         {tab === 'daily' && (
-          <MgrEditorialCard
-            title="Daily Attendance Sheet"
-            subtitle="Mark check-ins and shift statuses"
-            icon={UserCheck}
-            action={<input type="date" className="form-control form-control-sm" style={{ width: 165 }} value={attDate} onChange={(e) => setAttDate(e.target.value)} />}
-          >
-            <div className="table-responsive">
-              <table className="table mgr-table align-middle">
-                <thead><tr><th>Code</th><th>Staff</th><th>Role</th><th>Status</th><th>Mark Attendance</th></tr></thead>
-                <tbody>
-                  {attRecords.map((rec) => (
-                    <tr key={rec.employee_id}>
-                      <td className="font-mono small">{rec.employee_code}</td>
-                      <td className="fw-semibold small">{rec.name}</td>
-                      <td className="small" style={{ color: 'var(--mgr-text-muted)' }}>{rec.job_role}</td>
-                      <td>{rec.attendance ? <StatusBadge status={rec.attendance.status} /> : <span className="small" style={{ color: 'var(--mgr-text-muted)' }}>Not marked</span>}</td>
-                      <td>
-                        <div className="d-flex gap-1 flex-wrap">
-                          {['present', 'late', 'half_day', 'absent', 'on_leave'].map((st) => (
-                            <button
-                              key={st}
-                              type="button"
-                              className={`mgr-filter-pill text-capitalize ${rec.attendance?.status === st ? 'active' : ''}`}
-                              style={{ fontSize: '0.72rem', padding: '0.24rem 0.65rem' }}
-                              onClick={() => markAttendance(rec.employee_id, st)}
-                            >
-                              {st.replace('_', ' ')}
-                            </button>
-                          ))}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </MgrEditorialCard>
+          <MgrDataTable
+            columns={[
+              { header: 'Code', accessor: 'employee_code', sortable: true, render: (rec) => <span className="font-mono small">{rec.employee_code}</span> },
+              { header: 'Staff', accessor: 'name', sortable: true, render: (rec) => <span className="fw-semibold small">{rec.name}</span> },
+              { header: 'Role', accessor: 'job_role', sortable: true, render: (rec) => <span className="small" style={{ color: 'var(--mgr-text-muted)' }}>{rec.job_role}</span> },
+              { header: 'Status', accessor: (rec) => rec.attendance?.status || 'Not marked', render: (rec) => (rec.attendance ? <StatusBadge status={rec.attendance.status} /> : <span className="small" style={{ color: 'var(--mgr-text-muted)' }}>Not marked</span>) },
+              {
+                header: 'Mark Attendance',
+                render: (rec) => (
+                  <div className="d-flex gap-1 flex-wrap">
+                    {['present', 'late', 'half_day', 'absent', 'on_leave'].map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        className={`mgr-filter-pill text-capitalize ${rec.attendance?.status === st ? 'active' : ''}`}
+                        style={{ fontSize: '0.72rem', padding: '0.24rem 0.65rem' }}
+                        onClick={() => markAttendance(rec.employee_id, st)}
+                      >
+                        {st.replace('_', ' ')}
+                      </button>
+                    ))}
+                  </div>
+                ),
+              },
+            ]}
+            data={attRecords}
+            loading={loading}
+            dateFilter={false}
+            searchPlaceholder="Search staff or code..."
+            filters={
+              <div className="d-flex align-items-center gap-2">
+                <span className="small fw-semibold" style={{ color: 'var(--mgr-text-muted)' }}>Attendance Date:</span>
+                <input type="date" className="form-control form-control-sm" style={{ width: 155 }} value={attDate} onChange={(e) => setAttDate(e.target.value)} />
+              </div>
+            }
+          />
         )}
 
         {tab === 'monthly' && (
-          <MgrEditorialCard title="Current Month Attendance Summary" subtitle="Aggregated monthly attendance metrics" icon={CalendarCheck2}>
-            <div className="table-responsive">
-              <table className="table mgr-table align-middle">
-                <thead><tr><th>Code</th><th>Name</th><th>Department</th><th>Present</th><th>Late</th><th>Half Day</th><th>Absent</th><th>Leave</th></tr></thead>
-                <tbody>
-                  {monthlySummary.map((m) => (
-                    <tr key={m.employee_id}>
-                      <td className="font-mono small">{m.employee_code}</td>
-                      <td className="fw-semibold small">{m.name}</td>
-                      <td className="small">{m.department}</td>
-                      <td><span className="mgr-badge mgr-badge-emerald">{m.present}</span></td>
-                      <td><span className="mgr-badge mgr-badge-gold">{m.late}</span></td>
-                      <td><span className="mgr-badge mgr-badge-sage">{m.half_day}</span></td>
-                      <td><span className="mgr-badge mgr-badge-terracotta">{m.absent}</span></td>
-                      <td><span className="mgr-badge mgr-badge-sage">{m.on_leave}</span></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </MgrEditorialCard>
+          <MgrDataTable
+            columns={[
+              { header: 'Code', accessor: 'employee_code', sortable: true, render: (m) => <span className="font-mono small">{m.employee_code}</span> },
+              { header: 'Name', accessor: 'name', sortable: true, render: (m) => <span className="fw-semibold small">{m.name}</span> },
+              { header: 'Department', accessor: 'department', sortable: true },
+              { header: 'Present', accessor: 'present', sortable: true, render: (m) => <span className="mgr-badge mgr-badge-emerald">{m.present}</span> },
+              { header: 'Late', accessor: 'late', sortable: true, render: (m) => <span className="mgr-badge mgr-badge-gold">{m.late}</span> },
+              { header: 'Half Day', accessor: 'half_day', sortable: true, render: (m) => <span className="mgr-badge mgr-badge-sage">{m.half_day}</span> },
+              { header: 'Absent', accessor: 'absent', sortable: true, render: (m) => <span className="mgr-badge mgr-badge-terracotta">{m.absent}</span> },
+              { header: 'Leave', accessor: 'on_leave', sortable: true, render: (m) => <span className="mgr-badge mgr-badge-sage">{m.on_leave}</span> },
+            ]}
+            data={monthlySummary}
+            loading={loading}
+            searchPlaceholder="Search staff or department..."
+          />
         )}
 
         <MgrModal open={empModal} onClose={() => setEmpModal(false)} title="Add Employee">

@@ -43,6 +43,7 @@ import {
   Mgr3DStatCard,
   MgrAnimatedNumber,
   MgrCircularProgress,
+  MgrDataTable,
   MgrEditorialCard,
   MgrSparkline,
 } from './components/MgrWidgets';
@@ -654,42 +655,23 @@ export default function ManagerDashboard() {
                 </Link>
               }
             >
-              <div className="table-responsive">
-                <table className="table mgr-table align-middle">
-                  <thead>
-                    <tr>
-                      <th>Order #</th>
-                      <th>Type</th>
-                      <th>Table</th>
-                      <th>Items</th>
-                      <th>Total</th>
-                      <th>Status</th>
-                      <th>Payment</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(data?.recent_orders || []).length === 0 ? (
-                      <tr>
-                        <td colSpan={7} className="text-center py-4 small" style={{ color: 'var(--mgr-text-muted)' }}>
-                          No recent orders recorded.
-                        </td>
-                      </tr>
-                    ) : (
-                      (data?.recent_orders || []).map((o) => (
-                        <tr key={o.id}>
-                          <td className="font-mono fw-bold small">{o.order_number}</td>
-                          <td className="small text-capitalize">{o.order_type?.replace('_', ' ')}</td>
-                          <td className="small">{o.table ? `Table ${o.table.table_number}` : 'Counter'}</td>
-                          <td><span className="mgr-badge mgr-badge-sage">{o.items?.length || 0} items</span></td>
-                          <td className="fw-bold font-mono small">{formatCurrency(o.grand_total, sym)}</td>
-                          <td><StatusBadge status={o.status} /></td>
-                          <td><StatusBadge status={o.payment_status} /></td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
+              <MgrDataTable
+                columns={[
+                  { header: 'Order #', accessor: 'order_number', sortable: true, render: (o) => <span className="font-mono fw-bold small">{o.order_number}</span> },
+                  { header: 'Type', accessor: 'order_type', sortable: true, render: (o) => <span className="small text-capitalize">{o.order_type?.replace('_', ' ')}</span> },
+                  { header: 'Table', accessor: (o) => (o.table ? `Table ${o.table.table_number}` : 'Counter'), sortable: true },
+                  { header: 'Items', accessor: (o) => o.items?.length || 0, render: (o) => <span className="mgr-badge mgr-badge-sage">{o.items?.length || 0} items</span> },
+                  { header: 'Total', accessor: 'grand_total', sortable: true, render: (o) => <span className="fw-bold font-mono small">{formatCurrency(o.grand_total, sym)}</span> },
+                  { header: 'Status', accessor: 'status', sortable: true, render: (o) => <StatusBadge status={o.status} /> },
+                  { header: 'Payment', accessor: 'payment_status', sortable: true, render: (o) => <StatusBadge status={o.payment_status} /> },
+                ]}
+                data={data?.recent_orders || []}
+                loading={loading}
+                pageSize={5}
+                dateField="created_at"
+                searchPlaceholder="Search recent orders..."
+                emptyTitle="No recent orders recorded"
+              />
             </MgrEditorialCard>
           </div>
 

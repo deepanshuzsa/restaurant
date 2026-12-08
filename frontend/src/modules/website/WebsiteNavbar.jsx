@@ -1,6 +1,16 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Flame, Menu, X, Lock, Sparkles } from 'lucide-react';
+import { Menu, X, Lock, UtensilsCrossed, Calendar } from 'lucide-react';
+
+const NAV_LINKS = [
+  ['#hero', 'Home'],
+  ['#story', 'Our Story'],
+  ['#dishes', 'Menu'],
+  ['#locations', 'Our Locations'],
+  ['#chefs', 'Our Karigars'],
+  ['#faqs', 'FAQs'],
+  ['#contact', 'Contact Us'],
+];
 
 export default function WebsiteNavbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -9,122 +19,126 @@ export default function WebsiteNavbar() {
     <header
       className="sticky-top border-bottom"
       style={{
-        background: 'rgba(11, 13, 18, 0.86)',
-        backdropFilter: 'blur(18px)',
-        WebkitBackdropFilter: 'blur(18px)',
-        borderColor: 'rgba(231, 201, 139, 0.14)',
+        background: 'rgba(255, 255, 255, 0.96)',
+        backdropFilter: 'blur(14px)',
+        WebkitBackdropFilter: 'blur(14px)',
+        borderColor: '#E7E7E7',
         zIndex: 1050,
       }}
     >
       <div className="container-xl px-3 px-md-4 py-3 d-flex align-items-center justify-content-between gap-3">
         {/* Brand */}
-        <a href="#hero" className="d-flex align-items-center gap-2.5 text-decoration-none">
+        <a href="#hero" className="d-flex align-items-center gap-2 text-decoration-none">
           <div
-            className="rounded-3 d-flex align-items-center justify-content-center shadow"
+            className="rounded-circle d-flex align-items-center justify-content-center shadow-sm"
             style={{
               width: 42,
               height: 42,
-              background: 'linear-gradient(135deg, #E89A3C 0%, #D94E28 100%)',
-              color: '#0B0D12',
+              background: '#046BD2',
+              color: '#FFFFFF',
             }}
           >
-            <Flame size={21} strokeWidth={2.4} />
+            <UtensilsCrossed size={20} strokeWidth={2.2} />
           </div>
           <div>
             <div
               className="fw-bold lh-1"
               style={{
-                fontFamily: "'Bebas Neue', sans-serif",
-                fontSize: '1.55rem',
-                letterSpacing: '0.06em',
-                color: '#FAF8F3',
+                fontFamily: "'Playfair Display', Georgia, serif",
+                fontSize: '1.4rem',
+                letterSpacing: '0.03em',
+                color: '#111111',
               }}
             >
-              BURGER LAYERS
+              KARIGARI
             </div>
             <div
-              className="fw-semibold text-uppercase d-flex align-items-center gap-1"
-              style={{ fontSize: '0.62rem', letterSpacing: '0.18em', color: '#E89A3C' }}
+              className="fw-semibold text-uppercase"
+              style={{ fontSize: '0.62rem', letterSpacing: '0.2em', color: '#046BD2' }}
             >
-              <Sparkles size={9} /> Artisanal Smash Craft
+              Ek Ehsaas • Aurelia
             </div>
           </div>
         </a>
 
         {/* Desktop Nav */}
-        <nav className="d-none d-lg-flex align-items-center gap-4">
-          {[
-            ['#hero', 'Anatomy'],
-            ['#menu', 'Signature Menu'],
-            ['#build-stack', 'Stack Studio'],
-          ].map(([href, label]) => (
+        <nav className="d-none d-lg-flex align-items-center gap-3">
+          {NAV_LINKS.map(([href, label]) => (
             <a
               key={href}
               href={href}
               className="small fw-semibold text-decoration-none px-2 py-1"
-              style={{ color: 'rgba(250, 248, 243, 0.78)', transition: 'color 150ms ease' }}
+              style={{ color: '#1E293B', transition: 'color 150ms ease' }}
             >
               {label}
             </a>
           ))}
-          <span
-            className="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill"
-            style={{
-              background: 'rgba(22, 163, 106, 0.14)',
-              border: '1px solid rgba(22, 163, 106, 0.3)',
-              color: '#4ADE80',
-              fontSize: '0.72rem',
-              fontWeight: 600,
-            }}
-          >
-            <span className="rounded-circle pulse-live" style={{ width: 6, height: 6, background: '#22C55E' }} />
-            Kitchen Open
-          </span>
         </nav>
 
         {/* Actions */}
         <div className="d-none d-md-flex align-items-center gap-2">
-          <a
-            href="#build-stack"
-            className="btn btn-sm rounded-pill px-4 py-2 fw-bold text-uppercase text-decoration-none"
+          <Link
+            to="/login"
+            className="btn btn-sm rounded-pill px-3 py-2 fw-semibold text-decoration-none d-inline-flex align-items-center gap-1"
             style={{
-              background: 'linear-gradient(135deg, #E89A3C 0%, #D94E28 100%)',
-              color: '#0B0D12',
-              letterSpacing: '0.06em',
-              boxShadow: '0 6px 20px rgba(217, 78, 40, 0.3)',
+              border: '1px solid #D1D5DB',
+              color: '#1E293B',
+              background: '#FFFFFF',
             }}
           >
-            Build &amp; Order
+            <Lock size={13} /> Staff ERP
+          </Link>
+          <a
+            href="#contact"
+            className="btn btn-sm rounded-pill px-4 py-2 fw-semibold text-decoration-none d-inline-flex align-items-center gap-1"
+            style={{
+              background: '#046BD2',
+              color: '#FFFFFF',
+              boxShadow: '0 6px 18px rgba(4, 107, 210, 0.25)',
+            }}
+          >
+            <Calendar size={14} /> Reserve Table
           </a>
         </div>
 
         {/* Mobile Toggle */}
         <button
           type="button"
-          className="btn btn-sm d-md-none p-2 rounded-3"
-          style={{ border: '1px solid rgba(255,255,255,0.16)', color: '#FAF8F3' }}
+          className="btn btn-sm d-lg-none border"
+          style={{ color: '#111111', borderColor: '#D1D5DB' }}
           onClick={() => setMobileOpen((o) => !o)}
-          aria-label="Toggle Menu"
+          aria-label="Toggle navigation"
         >
-          {mobileOpen ? <X size={19} /> : <Menu size={19} />}
+          {mobileOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
       </div>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="d-md-none px-4 py-3 border-top" style={{ background: '#11141C', borderColor: 'rgba(255,255,255,0.08)' }}>
+        <div className="d-lg-none border-top px-3 py-3" style={{ background: '#FFFFFF', borderColor: '#E7E7E7' }}>
           <div className="d-flex flex-column gap-2">
-            <a href="#hero" onClick={() => setMobileOpen(false)} className="py-1.5 small fw-semibold text-decoration-none text-light">Anatomy</a>
-            <a href="#menu" onClick={() => setMobileOpen(false)} className="py-1.5 small fw-semibold text-decoration-none text-light">Signature Menu</a>
-            <a href="#build-stack" onClick={() => setMobileOpen(false)} className="py-1.5 small fw-semibold text-decoration-none text-light">Stack Studio</a>
-            <div className="d-flex gap-2 pt-2">
+            {NAV_LINKS.map(([href, label]) => (
               <a
-                href="#build-stack"
+                key={href}
+                href={href}
+                className="text-decoration-none py-2 px-2 fw-semibold small"
+                style={{ color: '#1E293B' }}
                 onClick={() => setMobileOpen(false)}
-                className="btn btn-sm flex-grow-1 rounded-pill fw-bold"
-                style={{ background: '#E89A3C', color: '#0B0D12' }}
               >
-                Build Stack
+                {label}
+              </a>
+            ))}
+            <div className="d-flex gap-2 pt-2 border-top">
+              <Link to="/login" className="btn btn-sm btn-outline-secondary rounded-pill flex-fill">
+                Staff ERP
+              </Link>
+              <a
+                href="#contact"
+                className="btn btn-sm rounded-pill flex-fill text-white"
+                style={{ background: '#046BD2' }}
+                onClick={() => setMobileOpen(false)}
+              >
+                Reserve Table
               </a>
             </div>
           </div>

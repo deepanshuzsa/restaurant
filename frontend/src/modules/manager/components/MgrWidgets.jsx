@@ -6,6 +6,7 @@ import {
   ArrowDownRight,
   ArrowUpDown,
   ArrowUpRight,
+  Calendar,
   ChevronLeft,
   ChevronRight,
   Inbox,
@@ -13,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { filterRowsByDate } from '../../../utils/tableDateFilter';
 
 export function MgrAnimatedNumber({ value, prefix = '', suffix = '', decimals = 0, duration = 650 }) {
   const numericTarget = Number(value) || 0;
@@ -373,26 +375,34 @@ export function MgrDataTable({
   loading = false,
   searchPlaceholder = 'Search records...',
   filters = null,
+  dateFilter = true,
+  dateField = null,
   pageSize = 10,
   emptyTitle = 'No matching records',
   emptySubtitle = 'Try adjusting your search query or filters.',
 }) {
   const [search, setSearch] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [sortCol, setSortCol] = useState(null);
   const [sortDir, setSortDir] = useState('asc');
   const [page, setPage] = useState(1);
 
   const filtered = useMemo(() => {
+    let rows = Array.isArray(data) ? data : [];
+    if (dateFilter && (dateFrom || dateTo)) {
+      rows = filterRowsByDate(rows, dateFrom, dateTo, dateField);
+    }
     const q = search.trim().toLowerCase();
-    if (!q) return data;
-    return data.filter((row) =>
+    if (!q) return rows;
+    return rows.filter((row) =>
       columns.some((col) => {
         if (!col.accessor) return false;
         const val = typeof col.accessor === 'function' ? col.accessor(row) : row[col.accessor];
         return String(val ?? '').toLowerCase().includes(q);
       })
     );
-  }, [data, search, columns]);
+  }, [data, search, dateFilter, dateFrom, dateTo, dateField, columns]);
 
   const sorted = useMemo(() => {
     if (!sortCol) return filtered;
@@ -439,7 +449,51 @@ export function MgrDataTable({
             }}
           />
         </div>
-        {filters && <div className="d-flex align-items-center gap-2 flex-wrap">{filters}</div>}
+        <div className="d-flex align-items-center gap-2 flex-wrap">
+          {dateFilter && (
+            <div className="d-flex align-items-center gap-1 flex-wrap">
+              <Calendar size={14} style={{ color: 'var(--mgr-text-muted)' }} />
+              <input
+                type="date"
+                className="form-control form-control-sm"
+                style={{ width: 136 }}
+                title="From Date"
+                value={dateFrom}
+                onChange={(e) => {
+                  setDateFrom(e.target.value);
+                  setPage(1);
+                }}
+              />
+              <span className="small" style={{ color: 'var(--mgr-text-muted)' }}>–</span>
+              <input
+                type="date"
+                className="form-control form-control-sm"
+                style={{ width: 136 }}
+                title="To Date"
+                value={dateTo}
+                onChange={(e) => {
+                  setDateTo(e.target.value);
+                  setPage(1);
+                }}
+              />
+              {(dateFrom || dateTo) && (
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-secondary py-1 px-2"
+                  title="Clear dates"
+                  onClick={() => {
+                    setDateFrom('');
+                    setDateTo('');
+                    setPage(1);
+                  }}
+                >
+                  <X size={13} />
+                </button>
+              )}
+            </div>
+          )}
+          {filters}
+        </div>
       </div>
 
       <div className="table-responsive">

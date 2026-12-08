@@ -48,6 +48,7 @@ import {
   Sa3DStatCard,
   SaActivityTimeline,
   SaCircularProgress,
+  SaDataTable,
   SaFloatingMetricCard,
   SaGlassCard,
 } from './components/SaWidgets';
@@ -682,49 +683,43 @@ export default function AdminDashboard() {
                 </Link>
               }
             >
-              <div className="table-responsive">
-                <table className="table sa-table align-middle">
-                  <thead>
-                    <tr>
-                      <th>Order ID</th>
-                      <th>Customer / Table</th>
-                      <th>Type</th>
-                      <th>Amount</th>
-                      <th>Status</th>
-                      <th>Date</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(data?.recent_orders || []).length === 0 ? (
-                      <tr>
-                        <td colSpan={6} className="text-center py-4 small" style={{ color: 'var(--sa-text-muted)' }}>
-                          No recent orders found.
-                        </td>
-                      </tr>
-                    ) : (
-                      (data?.recent_orders || []).map((o) => (
-                        <tr key={o.id}>
-                          <td className="font-mono small fw-bold">{o.order_number}</td>
-                          <td className="small">
-                            <div className="fw-semibold">{o.customer_name || (o.table ? `Table ${o.table.table_number}` : 'Walk-in Guest')}</div>
-                            {o.cashier?.name && (
-                              <div style={{ fontSize: '0.72rem', color: 'var(--sa-text-muted)' }}>By {o.cashier.name}</div>
-                            )}
-                          </td>
-                          <td>
-                            <span className="sa-badge sa-badge-violet text-capitalize">
-                              {o.order_type?.replace('_', ' ') || 'Dine In'}
-                            </span>
-                          </td>
-                          <td className="fw-bold font-mono small">{formatCurrency(o.grand_total, sym)}</td>
-                          <td><StatusBadge status={o.status} /></td>
-                          <td className="small" style={{ color: 'var(--sa-text-muted)' }}>{formatDateTime(o.created_at)}</td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
+              <SaDataTable
+                columns={[
+                  { header: 'Order ID', accessor: 'order_number', sortable: true, render: (o) => <span className="font-mono small fw-bold">{o.order_number}</span> },
+                  {
+                    header: 'Customer / Table',
+                    accessor: (o) => o.customer_name || (o.table ? `Table ${o.table.table_number}` : 'Walk-in Guest'),
+                    sortable: true,
+                    render: (o) => (
+                      <div className="small">
+                        <div className="fw-semibold">{o.customer_name || (o.table ? `Table ${o.table.table_number}` : 'Walk-in Guest')}</div>
+                        {o.cashier?.name && (
+                          <div style={{ fontSize: '0.72rem', color: 'var(--sa-text-muted)' }}>By {o.cashier.name}</div>
+                        )}
+                      </div>
+                    ),
+                  },
+                  {
+                    header: 'Type',
+                    accessor: 'order_type',
+                    sortable: true,
+                    render: (o) => (
+                      <span className="sa-badge sa-badge-violet text-capitalize">
+                        {o.order_type?.replace('_', ' ') || 'Dine In'}
+                      </span>
+                    ),
+                  },
+                  { header: 'Amount', accessor: 'grand_total', sortable: true, render: (o) => <span className="fw-bold font-mono small">{formatCurrency(o.grand_total, sym)}</span> },
+                  { header: 'Status', accessor: 'status', sortable: true, render: (o) => <StatusBadge status={o.status} /> },
+                  { header: 'Date', accessor: 'created_at', sortable: true, render: (o) => <span className="small" style={{ color: 'var(--sa-text-muted)' }}>{formatDateTime(o.created_at)}</span> },
+                ]}
+                data={data?.recent_orders || []}
+                loading={loading}
+                pageSize={5}
+                dateField="created_at"
+                searchPlaceholder="Search recent orders..."
+                emptyTitle="No recent orders found"
+              />
             </SaGlassCard>
           </div>
 
@@ -735,43 +730,45 @@ export default function AdminDashboard() {
               icon={Receipt}
               iconColor="#22C58B"
             >
-              <div className="table-responsive">
-                <table className="table sa-table align-middle">
-                  <thead>
-                    <tr>
-                      <th>Payment #</th>
-                      <th>Method</th>
-                      <th>Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(data?.recent_transactions || []).length === 0 ? (
-                      <tr>
-                        <td colSpan={3} className="text-center py-4 small" style={{ color: 'var(--sa-text-muted)' }}>
-                          No recent payments recorded.
-                        </td>
-                      </tr>
-                    ) : (
-                      (data?.recent_transactions || []).map((p) => (
-                        <tr key={p.id}>
-                          <td>
-                            <div className="font-mono small fw-bold">{p.payment_number}</div>
-                            <div style={{ fontSize: '0.72rem', color: 'var(--sa-text-muted)' }}>
-                              {formatDateTime(p.paid_at)}
-                            </div>
-                          </td>
-                          <td>
-                            <span className="sa-badge sa-badge-gold text-uppercase">{p.payment_method}</span>
-                          </td>
-                          <td className="fw-bold font-mono small" style={{ color: '#22C58B' }}>
-                            {formatCurrency(p.amount, sym)}
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
+              <SaDataTable
+                columns={[
+                  {
+                    header: 'Payment #',
+                    accessor: 'payment_number',
+                    sortable: true,
+                    render: (p) => (
+                      <div>
+                        <div className="font-mono small fw-bold">{p.payment_number}</div>
+                        <div style={{ fontSize: '0.72rem', color: 'var(--sa-text-muted)' }}>
+                          {formatDateTime(p.paid_at)}
+                        </div>
+                      </div>
+                    ),
+                  },
+                  {
+                    header: 'Method',
+                    accessor: 'payment_method',
+                    sortable: true,
+                    render: (p) => <span className="sa-badge sa-badge-gold text-uppercase">{p.payment_method}</span>,
+                  },
+                  {
+                    header: 'Amount',
+                    accessor: 'amount',
+                    sortable: true,
+                    render: (p) => (
+                      <span className="fw-bold font-mono small" style={{ color: '#22C58B' }}>
+                        {formatCurrency(p.amount, sym)}
+                      </span>
+                    ),
+                  },
+                ]}
+                data={data?.recent_transactions || []}
+                loading={loading}
+                pageSize={5}
+                dateField="paid_at"
+                searchPlaceholder="Search payments..."
+                emptyTitle="No recent payments recorded"
+              />
             </SaGlassCard>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Inbox, Search } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, Calendar, ChevronLeft, ChevronRight, Inbox, Search, X } from 'lucide-react';
+import { filterRowsByDate } from '../../utils/tableDateFilter';
 
 export default function DataTable({
   columns = [],
@@ -11,14 +12,21 @@ export default function DataTable({
   emptyTitle = 'No records found',
   emptySubtitle = 'Try adjusting your search or filter criteria.',
   filters = null,
+  dateFilter = true,
+  dateField = null,
 }) {
   const [search, setSearch] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [sortKey, setSortKey] = useState(null);
   const [sortDir, setSortDir] = useState('asc');
   const [page, setPage] = useState(1);
 
   const filtered = useMemo(() => {
     let rows = Array.isArray(data) ? [...data] : [];
+    if (dateFilter && (dateFrom || dateTo)) {
+      rows = filterRowsByDate(rows, dateFrom, dateTo, dateField);
+    }
     if (search.trim()) {
       const q = search.toLowerCase();
       rows = rows.filter((row) =>
@@ -42,7 +50,7 @@ export default function DataTable({
       });
     }
     return rows;
-  }, [data, search, sortKey, sortDir, columns]);
+  }, [data, search, dateFilter, dateFrom, dateTo, dateField, sortKey, sortDir, columns]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(page, totalPages);
@@ -60,13 +68,13 @@ export default function DataTable({
 
   return (
     <div className="erp-card overflow-hidden">
-      {(searchable || filters) && (
+      {(searchable || filters || dateFilter) && (
         <div
           className="p-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2"
           style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}
         >
           {searchable && (
-            <div className="position-relative" style={{ minWidth: 240, maxWidth: 360, flex: '1 1 240px' }}>
+            <div className="position-relative" style={{ minWidth: 220, maxWidth: 320, flex: '1 1 220px' }}>
               <Search
                 size={15}
                 className="position-absolute top-50 translate-middle-y"
@@ -84,7 +92,51 @@ export default function DataTable({
               />
             </div>
           )}
-          {filters && <div className="d-flex align-items-center gap-2 flex-wrap">{filters}</div>}
+          <div className="d-flex align-items-center gap-2 flex-wrap">
+            {dateFilter && (
+              <div className="d-flex align-items-center gap-1 flex-wrap">
+                <Calendar size={14} style={{ color: 'var(--text-muted)' }} />
+                <input
+                  type="date"
+                  className="form-control form-control-sm"
+                  style={{ width: 136 }}
+                  title="From Date"
+                  value={dateFrom}
+                  onChange={(e) => {
+                    setDateFrom(e.target.value);
+                    setPage(1);
+                  }}
+                />
+                <span className="small" style={{ color: 'var(--text-muted)' }}>–</span>
+                <input
+                  type="date"
+                  className="form-control form-control-sm"
+                  style={{ width: 136 }}
+                  title="To Date"
+                  value={dateTo}
+                  onChange={(e) => {
+                    setDateTo(e.target.value);
+                    setPage(1);
+                  }}
+                />
+                {(dateFrom || dateTo) && (
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-secondary py-1 px-2"
+                    title="Clear dates"
+                    onClick={() => {
+                      setDateFrom('');
+                      setDateTo('');
+                      setPage(1);
+                    }}
+                  >
+                    <X size={13} />
+                  </button>
+                )}
+              </div>
+            )}
+            {filters}
+          </div>
         </div>
       )}
 
