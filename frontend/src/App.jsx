@@ -4,6 +4,7 @@ import { ThemeProvider } from './contexts/ThemeContext';
 import { ToastProvider } from './contexts/ToastContext';
 
 import LoginPage from './modules/auth/LoginPage';
+import PanelLoginPage from './modules/auth/PanelLoginPage';
 import BurgerLayersLanding from './modules/website/BurgerLayersLanding';
 import AdminDashboard from './modules/super-admin/AdminDashboard';
 import UsersPage from './modules/super-admin/UsersPage';
@@ -25,7 +26,7 @@ import PosTerminalPage from './modules/pos/PosTerminalPage';
 import PosOrdersPage from './modules/pos/PosOrdersPage';
 import KitchenDisplayPage from './modules/kitchen/KitchenDisplayPage';
 
-function RoleRoute({ allowedRoles, children }) {
+function RoleRoute({ allowedRoles, loginPath = '/login', children }) {
   const { user, loading, roleSlug } = useAuth();
   if (loading) {
     return (
@@ -34,9 +35,9 @@ function RoleRoute({ allowedRoles, children }) {
       </div>
     );
   }
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to={loginPath} replace />;
   if (allowedRoles && !allowedRoles.includes(roleSlug)) {
-    return <Navigate to={user.dashboard_route || '/login'} replace />;
+    return <Navigate to={user.dashboard_route || loginPath} replace />;
   }
   return children;
 }
@@ -57,31 +58,35 @@ export default function App() {
             <Routes>
               <Route path="/" element={<BurgerLayersLanding />} />
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/superadmin" element={<PanelLoginPage panel="superadmin" />} />
+              <Route path="/manager" element={<PanelLoginPage panel="manager" />} />
+              <Route path="/pos" element={<PanelLoginPage panel="pos" />} />
+              <Route path="/kitchen" element={<PanelLoginPage panel="kitchen" />} />
 
               {/* Panel 1: Super Admin */}
-              <Route path="/admin/dashboard" element={<RoleRoute allowedRoles={['super_admin']}><AdminDashboard /></RoleRoute>} />
-              <Route path="/admin/users" element={<RoleRoute allowedRoles={['super_admin']}><UsersPage /></RoleRoute>} />
-              <Route path="/admin/roles" element={<RoleRoute allowedRoles={['super_admin']}><RolesPage /></RoleRoute>} />
-              <Route path="/admin/settings" element={<RoleRoute allowedRoles={['super_admin']}><SettingsPage /></RoleRoute>} />
-              <Route path="/admin/reports" element={<RoleRoute allowedRoles={['super_admin']}><ReportsPage /></RoleRoute>} />
-              <Route path="/admin/audit-logs" element={<RoleRoute allowedRoles={['super_admin']}><AuditLogsPage /></RoleRoute>} />
+              <Route path="/admin/dashboard" element={<RoleRoute allowedRoles={['super_admin']} loginPath="/superadmin"><AdminDashboard /></RoleRoute>} />
+              <Route path="/admin/users" element={<RoleRoute allowedRoles={['super_admin']} loginPath="/superadmin"><UsersPage /></RoleRoute>} />
+              <Route path="/admin/roles" element={<RoleRoute allowedRoles={['super_admin']} loginPath="/superadmin"><RolesPage /></RoleRoute>} />
+              <Route path="/admin/settings" element={<RoleRoute allowedRoles={['super_admin']} loginPath="/superadmin"><SettingsPage /></RoleRoute>} />
+              <Route path="/admin/reports" element={<RoleRoute allowedRoles={['super_admin']} loginPath="/superadmin"><ReportsPage /></RoleRoute>} />
+              <Route path="/admin/audit-logs" element={<RoleRoute allowedRoles={['super_admin']} loginPath="/superadmin"><AuditLogsPage /></RoleRoute>} />
 
               {/* Panel 2: Restaurant Manager */}
-              <Route path="/manager/dashboard" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager']}><ManagerDashboard /></RoleRoute>} />
-              <Route path="/manager/menu" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager']}><MenuPage /></RoleRoute>} />
-              <Route path="/manager/tables" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager']}><TablesReservationsPage /></RoleRoute>} />
-              <Route path="/manager/orders" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager']}><OrdersPage /></RoleRoute>} />
-              <Route path="/manager/inventory" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager']}><InventoryRecipesPage /></RoleRoute>} />
-              <Route path="/manager/purchases" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager']}><SuppliersPurchasesPage /></RoleRoute>} />
-              <Route path="/manager/hr" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager']}><HrAttendancePage /></RoleRoute>} />
-              <Route path="/manager/finance" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager']}><FinanceExpensesPage /></RoleRoute>} />
+              <Route path="/manager/dashboard" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager']} loginPath="/manager"><ManagerDashboard /></RoleRoute>} />
+              <Route path="/manager/menu" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager']} loginPath="/manager"><MenuPage /></RoleRoute>} />
+              <Route path="/manager/tables" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager']} loginPath="/manager"><TablesReservationsPage /></RoleRoute>} />
+              <Route path="/manager/orders" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager']} loginPath="/manager"><OrdersPage /></RoleRoute>} />
+              <Route path="/manager/inventory" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager']} loginPath="/manager"><InventoryRecipesPage /></RoleRoute>} />
+              <Route path="/manager/purchases" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager']} loginPath="/manager"><SuppliersPurchasesPage /></RoleRoute>} />
+              <Route path="/manager/hr" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager']} loginPath="/manager"><HrAttendancePage /></RoleRoute>} />
+              <Route path="/manager/finance" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager']} loginPath="/manager"><FinanceExpensesPage /></RoleRoute>} />
 
               {/* Panel 3: POS / Cashier */}
-              <Route path="/pos/terminal" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager', 'pos_cashier']}><PosTerminalPage /></RoleRoute>} />
-              <Route path="/pos/orders" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager', 'pos_cashier']}><PosOrdersPage /></RoleRoute>} />
+              <Route path="/pos/terminal" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager', 'pos_cashier']} loginPath="/pos"><PosTerminalPage /></RoleRoute>} />
+              <Route path="/pos/orders" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager', 'pos_cashier']} loginPath="/pos"><PosOrdersPage /></RoleRoute>} />
 
               {/* Panel 4: Kitchen / Chef */}
-              <Route path="/kitchen/display" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager', 'kitchen_chef']}><KitchenDisplayPage /></RoleRoute>} />
+              <Route path="/kitchen/display" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager', 'kitchen_chef']} loginPath="/kitchen"><KitchenDisplayPage /></RoleRoute>} />
 
               <Route path="*" element={<HomeRedirect />} />
             </Routes>

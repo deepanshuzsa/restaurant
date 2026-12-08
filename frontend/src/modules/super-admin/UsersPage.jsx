@@ -1,16 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Edit2, KeyRound, Plus, ShieldCheck, Trash2, UserCheck, Users } from 'lucide-react';
 import api from '../../api/client';
 import { useToast } from '../../contexts/ToastContext';
 import { formatDateTime, getApiError } from '../../utils/format';
 import SuperAdminLayout from './SuperAdminLayout';
-import PageHeader from '../../components/common/PageHeader';
-import DataTable from '../../components/common/DataTable';
 import StatusBadge from '../../components/common/StatusBadge';
-import StatCard from '../../components/common/StatCard';
-import Modal from '../../components/common/Modal';
-import ConfirmDialog from '../../components/common/ConfirmDialog';
 import { MotionPage } from '../../components/common/MotionPrimitives';
+import {
+  Sa3DStatCard,
+  SaConfirmDialog,
+  SaDataTable,
+  SaModal,
+  SaPageHeader,
+} from './components/SaWidgets';
 
 export default function UsersPage() {
   const { addToast } = useToast();
@@ -26,7 +28,7 @@ export default function UsersPage() {
   const [confirmDeactivate, setConfirmDeactivate] = useState(null);
   const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', status: 'active', role_id: '' });
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     try {
       const [uRes, rRes] = await Promise.all([api.get('/admin/users'), api.get('/admin/roles')]);
@@ -35,11 +37,11 @@ export default function UsersPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [loadData]);
 
   const openCreate = () => {
     setEditing(null);
@@ -106,7 +108,9 @@ export default function UsersPage() {
     if (statusFilter !== 'all' && u.status !== statusFilter) return false;
     return true;
   });
+
   const activeCount = users.filter((u) => u.status === 'active').length;
+  const activePct = users.length > 0 ? (activeCount / users.length) * 100 : 0;
 
   const columns = [
     {
@@ -116,43 +120,73 @@ export default function UsersPage() {
       render: (r) => (
         <div className="d-flex align-items-center gap-2.5">
           <div
-            className="rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
+            className="rounded-3 d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
             style={{
-              width: 34,
-              height: 34,
-              background: 'var(--panel-accent-soft)',
-              color: 'var(--panel-accent)',
-              fontSize: '0.82rem',
+              width: 38,
+              height: 38,
+              background: 'linear-gradient(135deg, #7357F6 0%, #4169E1 100%)',
+              color: '#FFFFFF',
+              fontSize: '0.86rem',
             }}
           >
-            {r.name?.charAt(0) || 'U'}
+            {r.name?.charAt(0)?.toUpperCase() || 'U'}
           </div>
           <div>
             <div className="fw-semibold">{r.name}</div>
-            <div className="small" style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>{r.email}</div>
+            <div className="small" style={{ color: 'var(--sa-text-muted)', fontSize: '0.75rem' }}>{r.email}</div>
           </div>
         </div>
       ),
     },
-    { header: 'Phone', accessor: 'phone', render: (r) => <span className="font-mono small">{r.phone || '—'}</span> },
+    {
+      header: 'Phone',
+      accessor: 'phone',
+      render: (r) => <span className="font-mono small">{r.phone || '—'}</span>,
+    },
     {
       header: 'Assigned Role',
       accessor: (r) => r.roles?.[0]?.name || '—',
-      render: (r) => <span className="erp-badge badge-gold">{r.roles?.[0]?.name || 'Unassigned'}</span>,
+      render: (r) => <span className="sa-badge sa-badge-violet">{r.roles?.[0]?.name || 'Unassigned'}</span>,
     },
-    { header: 'Status', accessor: 'status', render: (r) => <StatusBadge status={r.status} /> },
-    { header: 'Last Login', accessor: 'last_login_at', render: (r) => <span className="small text-muted">{formatDateTime(r.last_login_at)}</span> },
+    {
+      header: 'Status',
+      accessor: 'status',
+      render: (r) => <StatusBadge status={r.status} />,
+    },
+    {
+      header: 'Last Login',
+      accessor: 'last_login_at',
+      render: (r) => <span className="small" style={{ color: 'var(--sa-text-muted)' }}>{formatDateTime(r.last_login_at)}</span>,
+    },
     {
       header: 'Actions',
       render: (r) => (
-        <div className="d-flex gap-1">
-          <button type="button" className="btn btn-sm btn-erp-ghost px-2" onClick={() => openEdit(r)} title="Edit User">
+        <div className="d-flex gap-1.5">
+          <button
+            type="button"
+            className="sa-icon-btn"
+            style={{ width: 32, height: 32 }}
+            onClick={() => openEdit(r)}
+            title="Edit User"
+          >
             <Edit2 size={14} />
           </button>
-          <button type="button" className="btn btn-sm btn-erp-ghost px-2 text-warning" onClick={() => setPwdModal(r)} title="Reset Password">
+          <button
+            type="button"
+            className="sa-icon-btn"
+            style={{ width: 32, height: 32, color: '#D97706' }}
+            onClick={() => setPwdModal(r)}
+            title="Reset Password"
+          >
             <KeyRound size={14} />
           </button>
-          <button type="button" className="btn btn-sm btn-erp-ghost px-2 text-danger" onClick={() => setConfirmDeactivate(r)} title="Deactivate">
+          <button
+            type="button"
+            className="sa-icon-btn"
+            style={{ width: 32, height: 32, color: '#DC2626' }}
+            onClick={() => setConfirmDeactivate(r)}
+            title="Deactivate"
+          >
             <Trash2 size={14} />
           </button>
         </div>
@@ -163,12 +197,12 @@ export default function UsersPage() {
   return (
     <SuperAdminLayout>
       <MotionPage>
-        <PageHeader
+        <SaPageHeader
           title="User Management"
-          subtitle="Manage internal restaurant staff accounts, roles, and access status."
+          subtitle="Manage internal restaurant staff accounts, role assignments, and access status."
           breadcrumbs={[{ label: 'Super Admin', to: '/admin/dashboard' }, { label: 'Users' }]}
           actions={
-            <button type="button" className="btn btn-erp-primary d-flex align-items-center gap-2" onClick={openCreate}>
+            <button type="button" className="btn sa-btn-primary d-inline-flex align-items-center gap-2" onClick={openCreate}>
               <Plus size={16} /> Add Staff User
             </button>
           }
@@ -176,29 +210,51 @@ export default function UsersPage() {
 
         <div className="row g-3 mb-4">
           <div className="col-md-4">
-            <StatCard variant="compact" title="Total Accounts" value={users.length} icon={Users} subtitle="Internal staff" />
+            <Sa3DStatCard
+              loading={loading}
+              theme="indigo"
+              title="Total Staff Accounts"
+              numericValue={users.length}
+              icon={Users}
+              subtitle="Registered internal operators"
+            />
           </div>
           <div className="col-md-4">
-            <StatCard variant="compact" title="Active Users" value={activeCount} icon={UserCheck} accentColor="#16A36A" subtitle="Authorized access" />
+            <Sa3DStatCard
+              loading={loading}
+              theme="emerald"
+              title="Active Users"
+              numericValue={activeCount}
+              icon={UserCheck}
+              trend={activePct}
+              trendLabel="active directory rate"
+            />
           </div>
           <div className="col-md-4">
-            <StatCard variant="compact" title="Configured Roles" value={roles.length} icon={ShieldCheck} subtitle="RBAC profiles" />
+            <Sa3DStatCard
+              loading={loading}
+              theme="royal"
+              title="Configured Roles"
+              numericValue={roles.length}
+              icon={ShieldCheck}
+              subtitle="RBAC security profiles"
+            />
           </div>
         </div>
 
-        <DataTable
+        <SaDataTable
           columns={columns}
           data={filteredUsers}
           loading={loading}
           searchPlaceholder="Search by name, email, or phone..."
           filters={
             <div className="d-flex align-items-center gap-2 flex-wrap">
-              <div className="d-flex align-items-center gap-1">
+              <div className="d-flex align-items-center gap-1 flex-wrap">
                 {['all', 'active', 'inactive', 'suspended'].map((st) => (
                   <button
                     key={st}
                     type="button"
-                    className={`erp-filter-pill text-capitalize ${statusFilter === st ? 'active' : ''}`}
+                    className={`sa-filter-pill text-capitalize ${statusFilter === st ? 'active' : ''}`}
                     onClick={() => setStatusFilter(st)}
                   >
                     {st}
@@ -220,7 +276,12 @@ export default function UsersPage() {
           }
         />
 
-        <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Edit Staff User' : 'Create Staff User'}>
+        <SaModal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          title={editing ? 'Edit Staff User' : 'Create Staff User'}
+          subtitle={editing ? `Updating account for ${editing.name}` : 'Provision a new internal ERP operator'}
+        >
           <form onSubmit={handleSave}>
             <div className="mb-3">
               <label className="form-label small fw-semibold">Full Name</label>
@@ -256,28 +317,51 @@ export default function UsersPage() {
               {!editing && (
                 <div className="col-md-6">
                   <label className="form-label small fw-semibold">Initial Password</label>
-                  <input type="password" className="form-control" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required minLength={8} />
+                  <input
+                    type="password"
+                    className="form-control"
+                    value={form.password}
+                    onChange={(e) => setForm({ ...form, password: e.target.value })}
+                    required
+                    minLength={8}
+                  />
                 </div>
               )}
             </div>
             <div className="d-flex justify-content-end gap-2">
-              <button type="button" className="btn btn-erp-ghost" onClick={() => setModalOpen(false)}>Cancel</button>
-              <button type="submit" className="btn btn-erp-primary">{editing ? 'Update User' : 'Create User'}</button>
+              <button type="button" className="btn sa-btn-ghost" onClick={() => setModalOpen(false)}>Cancel</button>
+              <button type="submit" className="btn sa-btn-primary">{editing ? 'Update User' : 'Create User'}</button>
             </div>
           </form>
-        </Modal>
+        </SaModal>
 
-        <Modal open={Boolean(pwdModal)} onClose={() => setPwdModal(null)} title={`Reset Password: ${pwdModal?.name}`}>
+        <SaModal
+          open={Boolean(pwdModal)}
+          onClose={() => setPwdModal(null)}
+          title={`Reset Password`}
+          subtitle={`Set a new credential for ${pwdModal?.name || ''}`}
+          size="sm"
+        >
           <form onSubmit={handleResetPwd}>
             <div className="mb-3">
               <label className="form-label small fw-semibold">New Password (min 8 chars)</label>
-              <input type="password" className="form-control" value={newPwd} onChange={(e) => setNewPwd(e.target.value)} required minLength={8} />
+              <input
+                type="password"
+                className="form-control"
+                value={newPwd}
+                onChange={(e) => setNewPwd(e.target.value)}
+                required
+                minLength={8}
+              />
             </div>
-            <button type="submit" className="btn btn-erp-primary">Reset Password</button>
+            <div className="d-flex justify-content-end gap-2">
+              <button type="button" className="btn sa-btn-ghost" onClick={() => setPwdModal(null)}>Cancel</button>
+              <button type="submit" className="btn sa-btn-primary">Reset Password</button>
+            </div>
           </form>
-        </Modal>
+        </SaModal>
 
-        <ConfirmDialog
+        <SaConfirmDialog
           open={Boolean(confirmDeactivate)}
           onClose={() => setConfirmDeactivate(null)}
           onConfirm={handleDeactivate}
