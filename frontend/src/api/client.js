@@ -32,9 +32,15 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401 && !window.location.pathname.startsWith('/login')) {
+    const p = window.location.pathname;
+    const isAuthPage = ['/admin', '/superadmin', '/manager', '/pos', '/kitchen'].includes(p);
+    if (error.response?.status === 401 && !isAuthPage) {
       clearStoredAuth();
-      window.location.href = '/login';
+      if (p.startsWith('/admin')) window.location.href = '/admin';
+      else if (p.startsWith('/manager')) window.location.href = '/manager';
+      else if (p.startsWith('/pos')) window.location.href = '/pos';
+      else if (p.startsWith('/kitchen')) window.location.href = '/kitchen';
+      else window.location.href = '/';
     }
     return Promise.reject(error);
   }

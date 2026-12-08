@@ -94,7 +94,7 @@ export default function RolesPage() {
         <SaPageHeader
           title="Roles & Permissions"
           subtitle="Configure granular role-based access control across all restaurant ERP modules."
-          breadcrumbs={[{ label: 'Super Admin', to: '/admin/dashboard' }, { label: 'Roles & Permissions' }]}
+          breadcrumbs={[{ label: 'Admin Panel', to: '/admin/dashboard' }, { label: 'Roles & Permissions' }]}
           actions={
             <button type="button" className="btn sa-btn-primary d-inline-flex align-items-center gap-2" onClick={() => setCreateOpen(true)}>
               <Plus size={16} /> Create Role

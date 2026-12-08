@@ -85,7 +85,7 @@ export default function AuditLogsPage() {
         <SaPageHeader
           title="System Audit Logs"
           subtitle="Immutable governance trail of administrative, financial, and operational actions."
-          breadcrumbs={[{ label: 'Super Admin', to: '/admin/dashboard' }, { label: 'Audit Logs' }]}
+          breadcrumbs={[{ label: 'Admin Panel', to: '/admin/dashboard' }, { label: 'Audit Logs' }]}
         />
 
         <div className="row g-3 mb-4">

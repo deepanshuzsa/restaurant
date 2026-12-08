@@ -200,7 +200,7 @@ export default function UsersPage() {
         <SaPageHeader
           title="User Management"
           subtitle="Manage internal restaurant staff accounts, role assignments, and access status."
-          breadcrumbs={[{ label: 'Super Admin', to: '/admin/dashboard' }, { label: 'Users' }]}
+          breadcrumbs={[{ label: 'Admin Panel', to: '/admin/dashboard' }, { label: 'Users' }]}
           actions={
             <button type="button" className="btn sa-btn-primary d-inline-flex align-items-center gap-2" onClick={openCreate}>
               <Plus size={16} /> Add Staff User

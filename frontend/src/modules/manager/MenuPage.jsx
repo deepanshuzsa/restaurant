@@ -394,7 +394,17 @@ export default function MenuPage() {
               </div>
               <div className="col-md-6">
                 <label className="form-label small fw-semibold">Dish Image</label>
-                <input type="file" accept="image/*" className="form-control" onChange={(e) => setImageFile(e.target.files?.[0] || null)} />
+                <div className="d-flex align-items-center gap-2.5">
+                  {(imageFile || editingItem?.image) && (
+                    <img
+                      src={imageFile ? URL.createObjectURL(imageFile) : editingItem.image}
+                      alt="Dish preview"
+                      className="rounded-3 object-fit-cover flex-shrink-0 border"
+                      style={{ width: 44, height: 44, borderColor: 'var(--border-color)' }}
+                    />
+                  )}
+                  <input type="file" accept="image/*" className="form-control" onChange={(e) => setImageFile(e.target.files?.[0] || null)} />
+                </div>
               </div>
               <div className="col-md-6 d-flex align-items-end gap-4">
                 <div className="form-check form-switch">

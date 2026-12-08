@@ -38,6 +38,7 @@ const NAV_ITEMS = [
   { group: 'Governance', to: '/admin/users', label: 'User Management', icon: Users },
   { group: 'Governance', to: '/admin/roles', label: 'Roles & Permissions', icon: Shield },
   { group: 'System & Analytics', to: '/admin/reports', label: 'Reports & Analytics', icon: BarChart3 },
+  { group: 'System & Analytics', to: '/admin/notifications', label: 'Send Notifications', icon: Bell },
   { group: 'System & Analytics', to: '/admin/audit-logs', label: 'Audit Logs', icon: History },
   { group: 'System & Analytics', to: '/admin/settings', label: 'Restaurant & System', icon: Settings },
   { group: 'Workspaces', to: '/manager/dashboard', label: 'Manager Operations', icon: Store },
@@ -129,7 +130,7 @@ export default function SuperAdminLayout({ children }) {
 
   const handleLogout = async () => {
     await logout();
-    navigate('/superadmin');
+    navigate('/admin');
   };
 
   const saveProfile = async (e) => {
@@ -207,7 +208,7 @@ export default function SuperAdminLayout({ children }) {
                     style={{ width: 6, height: 6, background: '#22C58B', boxShadow: '0 0 8px #22C58B' }}
                   />
                   <span style={{ fontSize: '0.68rem', color: 'rgba(203, 213, 225, 0.72)', letterSpacing: '0.06em', textTransform: 'uppercase', fontWeight: 600 }}>
-                    Super Admin
+                    Admin Panel
                   </span>
                 </div>
               </div>
@@ -306,7 +307,7 @@ export default function SuperAdminLayout({ children }) {
                 <div className="overflow-hidden">
                   <div className="small fw-semibold text-white text-truncate">{user?.name || 'Administrator'}</div>
                   <div style={{ fontSize: '0.68rem', color: 'rgba(203, 213, 225, 0.7)' }} className="text-truncate">
-                    {user?.primary_role?.name || 'Super Admin'}
+                    {user?.primary_role?.name === 'Super Admin' ? 'Admin' : (user?.primary_role?.name || 'Admin')}
                   </div>
                 </div>
               )}
@@ -343,12 +344,12 @@ export default function SuperAdminLayout({ children }) {
             <div className="min-w-0">
               <div className="d-flex align-items-center gap-2">
                 <h5 className="fw-bold font-display mb-0 text-truncate" style={{ fontSize: '1.05rem' }}>
-                  {activeNav?.label || 'Super Admin'}
+                  {activeNav?.label || 'Admin Panel'}
                 </h5>
                 <span className="sa-badge sa-badge-violet d-none d-sm-inline-flex">Enterprise</span>
               </div>
               <div className="d-none d-md-flex align-items-center gap-1.5" style={{ fontSize: '0.73rem', color: 'var(--sa-text-muted)' }}>
-                <span>Super Admin</span>
+                <span>Admin Panel</span>
                 <span>/</span>
                 <span>{activeNav?.group || 'Console'}</span>
                 <span>/</span>
@@ -437,6 +438,10 @@ export default function SuperAdminLayout({ children }) {
                     <Link to="/admin/users" onClick={() => setQuickOpen(false)} className="sa-quick-tile py-2 px-2.5 mb-1">
                       <Plus size={15} style={{ color: 'var(--sa-violet)' }} />
                       <span className="small fw-semibold">Manage Staff Users</span>
+                    </Link>
+                    <Link to="/admin/notifications" onClick={() => setQuickOpen(false)} className="sa-quick-tile py-2 px-2.5 mb-1">
+                      <Bell size={15} style={{ color: 'var(--sa-gold)' }} />
+                      <span className="small fw-semibold">Send Notification</span>
                     </Link>
                     <Link to="/admin/reports" onClick={() => setQuickOpen(false)} className="sa-quick-tile py-2 px-2.5 mb-1">
                       <BarChart3 size={15} style={{ color: 'var(--sa-emerald)' }} />
@@ -570,7 +575,7 @@ export default function SuperAdminLayout({ children }) {
                   <div className="fw-semibold" style={{ fontSize: '0.8rem', lineHeight: 1.15 }}>
                     {user?.name || 'Admin'}
                   </div>
-                  <div style={{ fontSize: '0.67rem', color: 'var(--sa-text-muted)' }}>Super Admin</div>
+                  <div style={{ fontSize: '0.67rem', color: 'var(--sa-text-muted)' }}>Admin Panel</div>
                 </div>
                 <ChevronDown size={14} style={{ color: 'var(--sa-text-muted)' }} />
               </button>
@@ -636,7 +641,7 @@ export default function SuperAdminLayout({ children }) {
         open={profileModal}
         onClose={() => setProfileModal(false)}
         title="Account & Security"
-        subtitle="Update your Super Admin profile details or rotate your password."
+        subtitle="Update your Admin profile details or rotate your password."
       >
         <form onSubmit={saveProfile} className="mb-4 pb-4 border-bottom" style={{ borderColor: 'var(--sa-border)' }}>
           <h6 className="fw-bold font-display mb-3">Profile Information</h6>

@@ -84,17 +84,6 @@ export default function WebsiteNavbar() {
 
         {/* Actions */}
         <div className="d-none d-md-flex align-items-center gap-2">
-          <Link
-            to="/login"
-            className="btn btn-sm rounded-pill px-3 py-2 d-inline-flex align-items-center gap-1.5 fw-semibold text-decoration-none"
-            style={{
-              border: '1px solid rgba(231, 201, 139, 0.28)',
-              color: '#E7C98B',
-              background: 'rgba(198, 161, 91, 0.08)',
-            }}
-          >
-            <Lock size={13} /> ERP Portal
-          </Link>
           <a
             href="#build-stack"
             className="btn btn-sm rounded-pill px-4 py-2 fw-bold text-uppercase text-decoration-none"
@@ -129,9 +118,6 @@ export default function WebsiteNavbar() {
             <a href="#menu" onClick={() => setMobileOpen(false)} className="py-1.5 small fw-semibold text-decoration-none text-light">Signature Menu</a>
             <a href="#build-stack" onClick={() => setMobileOpen(false)} className="py-1.5 small fw-semibold text-decoration-none text-light">Stack Studio</a>
             <div className="d-flex gap-2 pt-2">
-              <Link to="/login" className="btn btn-sm flex-grow-1 rounded-pill text-light border" style={{ borderColor: 'rgba(255,255,255,0.2)' }}>
-                ERP Portal
-              </Link>
               <a
                 href="#build-stack"
                 onClick={() => setMobileOpen(false)}

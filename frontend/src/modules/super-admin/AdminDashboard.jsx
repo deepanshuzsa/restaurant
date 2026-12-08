@@ -282,7 +282,7 @@ export default function AdminDashboard() {
                   className="d-inline-flex align-items-center gap-1.5 px-3 py-1 rounded-pill fw-bold"
                   style={{ background: 'rgba(244, 185, 66, 0.2)', color: '#F4B942', fontSize: '0.72rem', letterSpacing: '0.07em' }}
                 >
-                  <Crown size={13} /> SUPER ADMIN COMMAND CENTER
+                  <Crown size={13} /> ADMIN PANEL COMMAND CENTER
                 </span>
                 <span
                   className="d-inline-flex align-items-center gap-1.5 px-3 py-1 rounded-pill"

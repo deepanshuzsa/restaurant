@@ -3,7 +3,6 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ToastProvider } from './contexts/ToastContext';
 
-import LoginPage from './modules/auth/LoginPage';
 import PanelLoginPage from './modules/auth/PanelLoginPage';
 import BurgerLayersLanding from './modules/website/BurgerLayersLanding';
 import AdminDashboard from './modules/super-admin/AdminDashboard';
@@ -12,6 +11,7 @@ import RolesPage from './modules/super-admin/RolesPage';
 import SettingsPage from './modules/super-admin/SettingsPage';
 import ReportsPage from './modules/super-admin/ReportsPage';
 import AuditLogsPage from './modules/super-admin/AuditLogsPage';
+import NotificationsPage from './modules/super-admin/NotificationsPage';
 
 import ManagerDashboard from './modules/manager/ManagerDashboard';
 import MenuPage from './modules/manager/MenuPage';
@@ -21,12 +21,13 @@ import InventoryRecipesPage from './modules/manager/InventoryRecipesPage';
 import SuppliersPurchasesPage from './modules/manager/SuppliersPurchasesPage';
 import HrAttendancePage from './modules/manager/HrAttendancePage';
 import FinanceExpensesPage from './modules/manager/FinanceExpensesPage';
+import ManagerNotificationsPage from './modules/manager/ManagerNotificationsPage';
 
 import PosTerminalPage from './modules/pos/PosTerminalPage';
 import PosOrdersPage from './modules/pos/PosOrdersPage';
 import KitchenDisplayPage from './modules/kitchen/KitchenDisplayPage';
 
-function RoleRoute({ allowedRoles, loginPath = '/login', children }) {
+function RoleRoute({ allowedRoles, loginPath = '/', children }) {
   const { user, loading, roleSlug } = useAuth();
   if (loading) {
     return (
@@ -45,8 +46,8 @@ function RoleRoute({ allowedRoles, loginPath = '/login', children }) {
 function HomeRedirect() {
   const { user, loading } = useAuth();
   if (loading) return null;
-  if (!user) return <Navigate to="/login" replace />;
-  return <Navigate to={user.dashboard_route || '/login'} replace />;
+  if (!user) return <Navigate to="/" replace />;
+  return <Navigate to={user.dashboard_route || '/'} replace />;
 }
 
 export default function App() {
@@ -57,19 +58,20 @@ export default function App() {
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<BurgerLayersLanding />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/superadmin" element={<PanelLoginPage panel="superadmin" />} />
+              <Route path="/admin" element={<PanelLoginPage panel="superadmin" />} />
+              <Route path="/superadmin" element={<Navigate to="/admin" replace />} />
               <Route path="/manager" element={<PanelLoginPage panel="manager" />} />
               <Route path="/pos" element={<PanelLoginPage panel="pos" />} />
               <Route path="/kitchen" element={<PanelLoginPage panel="kitchen" />} />
 
               {/* Panel 1: Super Admin */}
-              <Route path="/admin/dashboard" element={<RoleRoute allowedRoles={['super_admin']} loginPath="/superadmin"><AdminDashboard /></RoleRoute>} />
-              <Route path="/admin/users" element={<RoleRoute allowedRoles={['super_admin']} loginPath="/superadmin"><UsersPage /></RoleRoute>} />
-              <Route path="/admin/roles" element={<RoleRoute allowedRoles={['super_admin']} loginPath="/superadmin"><RolesPage /></RoleRoute>} />
-              <Route path="/admin/settings" element={<RoleRoute allowedRoles={['super_admin']} loginPath="/superadmin"><SettingsPage /></RoleRoute>} />
-              <Route path="/admin/reports" element={<RoleRoute allowedRoles={['super_admin']} loginPath="/superadmin"><ReportsPage /></RoleRoute>} />
-              <Route path="/admin/audit-logs" element={<RoleRoute allowedRoles={['super_admin']} loginPath="/superadmin"><AuditLogsPage /></RoleRoute>} />
+              <Route path="/admin/dashboard" element={<RoleRoute allowedRoles={['super_admin']} loginPath="/admin"><AdminDashboard /></RoleRoute>} />
+              <Route path="/admin/users" element={<RoleRoute allowedRoles={['super_admin']} loginPath="/admin"><UsersPage /></RoleRoute>} />
+              <Route path="/admin/roles" element={<RoleRoute allowedRoles={['super_admin']} loginPath="/admin"><RolesPage /></RoleRoute>} />
+              <Route path="/admin/settings" element={<RoleRoute allowedRoles={['super_admin']} loginPath="/admin"><SettingsPage /></RoleRoute>} />
+              <Route path="/admin/reports" element={<RoleRoute allowedRoles={['super_admin']} loginPath="/admin"><ReportsPage /></RoleRoute>} />
+              <Route path="/admin/audit-logs" element={<RoleRoute allowedRoles={['super_admin']} loginPath="/admin"><AuditLogsPage /></RoleRoute>} />
+              <Route path="/admin/notifications" element={<RoleRoute allowedRoles={['super_admin']} loginPath="/admin"><NotificationsPage /></RoleRoute>} />
 
               {/* Panel 2: Restaurant Manager */}
               <Route path="/manager/dashboard" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager']} loginPath="/manager"><ManagerDashboard /></RoleRoute>} />
@@ -80,6 +82,7 @@ export default function App() {
               <Route path="/manager/purchases" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager']} loginPath="/manager"><SuppliersPurchasesPage /></RoleRoute>} />
               <Route path="/manager/hr" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager']} loginPath="/manager"><HrAttendancePage /></RoleRoute>} />
               <Route path="/manager/finance" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager']} loginPath="/manager"><FinanceExpensesPage /></RoleRoute>} />
+              <Route path="/manager/notifications" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager']} loginPath="/manager"><ManagerNotificationsPage /></RoleRoute>} />
 
               {/* Panel 3: POS / Cashier */}
               <Route path="/pos/terminal" element={<RoleRoute allowedRoles={['super_admin', 'restaurant_manager', 'pos_cashier']} loginPath="/pos"><PosTerminalPage /></RoleRoute>} />

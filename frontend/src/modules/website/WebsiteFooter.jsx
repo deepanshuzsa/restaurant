@@ -47,13 +47,6 @@ export default function WebsiteFooter() {
               >
                 <Share2 size={15} />
               </a>
-              <Link
-                to="/login"
-                className="btn btn-sm rounded-pill px-3 py-2 fw-semibold text-decoration-none"
-                style={{ border: '1px solid rgba(232, 154, 60, 0.35)', color: '#E7C98B', background: 'rgba(198,161,91,0.08)' }}
-              >
-                Staff ERP Login →
-              </Link>
             </div>
             <div className="small mt-4" style={{ color: 'rgba(250,248,243,0.4)', fontSize: '0.74rem' }}>
               © 2026 BURGER LAYERS. All rights reserved.

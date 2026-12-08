@@ -68,7 +68,7 @@ export default function SettingsPage() {
         <SaPageHeader
           title="Restaurant & System Settings"
           subtitle="Configure single-branch identity, tax rates, currency, invoice formatting, and ERP preferences."
-          breadcrumbs={[{ label: 'Super Admin', to: '/admin/dashboard' }, { label: 'Settings' }]}
+          breadcrumbs={[{ label: 'Admin Panel', to: '/admin/dashboard' }, { label: 'Settings' }]}
         />
 
         <form onSubmit={handleSubmit} className="row g-3">

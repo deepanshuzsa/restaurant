@@ -6,6 +6,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { formatDateTime, getApiError } from '../../utils/format';
 import StatusBadge from '../../components/common/StatusBadge';
+import NotificationBell from '../../components/common/NotificationBell';
 
 const STATUS_STYLE = {
   pending: { border: '#E6A23C', bg: 'rgba(230, 162, 60, 0.08)' },
@@ -141,6 +142,7 @@ export default function KitchenDisplayPage() {
               <ArrowLeft size={14} /> Dashboard
             </Link>
           )}
+          <NotificationBell accentColor="#818CF8" />
           <button
             type="button"
             className="btn btn-sm d-flex align-items-center gap-1.5 text-light"
@@ -153,7 +155,7 @@ export default function KitchenDisplayPage() {
             type="button"
             className="btn btn-sm d-flex align-items-center gap-1.5"
             style={{ background: 'rgba(220, 69, 69, 0.2)', border: '1px solid rgba(220, 69, 69, 0.35)', color: '#FCA5A5' }}
-            onClick={() => { logout(); navigate('/login'); }}
+            onClick={() => { logout(); navigate('/kitchen'); }}
             title="Sign Out"
           >
             <LogOut size={14} /> <span className="d-none d-sm-inline">Sign Out</span>

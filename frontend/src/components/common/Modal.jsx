@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 
@@ -5,7 +6,7 @@ export default function Modal({ open, onClose, title, subtitle, children, footer
   const reduce = useReducedMotion();
   const maxW = { sm: 420, md: 580, lg: 840, xl: 1060 }[size] || 580;
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
@@ -70,6 +71,7 @@ export default function Modal({ open, onClose, title, subtitle, children, footer
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

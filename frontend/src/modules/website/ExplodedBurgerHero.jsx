@@ -89,17 +89,6 @@ export default function ExplodedBurgerHero() {
                 >
                   Customize Your Stack <ArrowRight size={17} />
                 </a>
-                <Link
-                  to="/login"
-                  className="btn rounded-pill px-4 py-2.5 fw-semibold d-inline-flex align-items-center gap-2 text-decoration-none"
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.05)',
-                    border: '1px solid rgba(250, 248, 243, 0.18)',
-                    color: '#FAF8F3',
-                  }}
-                >
-                  <Lock size={15} style={{ color: '#E89A3C' }} /> Open Restaurant ERP
-                </Link>
               </div>
 
               {/* Telemetry Stats Strip */}

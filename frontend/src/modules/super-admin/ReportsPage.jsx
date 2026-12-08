@@ -118,7 +118,7 @@ export default function ReportsPage() {
         <SaPageHeader
           title="Enterprise Reports & Analytics"
           subtitle="Comprehensive revenue, tax, expense, payment method, staff payroll, and inventory valuation reports."
-          breadcrumbs={[{ label: 'Super Admin', to: '/admin/dashboard' }, { label: 'Reports' }]}
+          breadcrumbs={[{ label: 'Admin Panel', to: '/admin/dashboard' }, { label: 'Reports' }]}
           actions={
             <div className="d-flex align-items-center gap-2 flex-wrap">
               <div className="d-none d-xl-flex align-items-center gap-1">

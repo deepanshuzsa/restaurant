@@ -9,7 +9,7 @@ import api from '../../api/client';
 import Modal from '../../components/common/Modal';
 
 const DEMO_ACCOUNTS = [
-  { label: 'Super Admin', email: 'admin@aureliaerp.com', color: '#C6A15B', role: 'Executive Governance' },
+  { label: 'Admin Panel', email: 'admin@aureliaerp.com', color: '#C6A15B', role: 'Executive Governance' },
   { label: 'Manager', email: 'manager@aureliaerp.com', color: '#087F5B', role: 'Operations & BI' },
   { label: 'POS Cashier', email: 'cashier@aureliaerp.com', color: '#EA580C', role: 'Hospitality Billing' },
   { label: 'Kitchen Chef', email: 'chef@aureliaerp.com', color: '#4169E1', role: 'Live KDS Queue' },

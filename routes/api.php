@@ -68,6 +68,10 @@ Route::middleware(['auth:sanctum', 'role:super_admin,restaurant_manager,pos_cash
 
         Route::put('settings', [AdminSettingsController::class, 'update']);
         Route::post('settings', [AdminSettingsController::class, 'update']);
+
+        Route::get('notifications', [NotificationController::class, 'adminIndex']);
+        Route::post('notifications', [NotificationController::class, 'adminStore']);
+        Route::delete('notifications/{notification}', [NotificationController::class, 'adminDestroy']);
     });
 
     // =========================================================================
@@ -75,6 +79,9 @@ Route::middleware(['auth:sanctum', 'role:super_admin,restaurant_manager,pos_cash
     // =========================================================================
     Route::prefix('manager')->middleware('role:super_admin,restaurant_manager')->group(function () {
         Route::get('dashboard', [ManagerDashboardController::class, 'index']);
+        Route::get('notifications', [NotificationController::class, 'adminIndex']);
+        Route::post('notifications', [NotificationController::class, 'adminStore']);
+        Route::delete('notifications/{notification}', [NotificationController::class, 'adminDestroy']);
     });
 
     // Menu (read for all staff, write for Manager/Admin)

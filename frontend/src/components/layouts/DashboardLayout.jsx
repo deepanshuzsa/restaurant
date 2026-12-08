@@ -85,7 +85,7 @@ export default function DashboardLayout({ panelClass, panelLabel, navItems = [],
 
   const handleLogout = async () => {
     await logout();
-    navigate('/login');
+    navigate('/manager');
   };
 
   const saveProfile = async (e) => {

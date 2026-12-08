@@ -25,6 +25,7 @@ import { useToast } from '../../contexts/ToastContext';
 import { formatCurrency, formatDateTime, getApiError } from '../../utils/format';
 import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
+import NotificationBell from '../../components/common/NotificationBell';
 
 export default function PosTerminalPage() {
   const { user, settings, logout, roleSlug } = useAuth();
@@ -306,6 +307,7 @@ export default function PosTerminalPage() {
         </div>
 
         <div className="d-flex align-items-center gap-2">
+          <NotificationBell accentColor="#FB923C" />
           <button
             type="button"
             className="btn btn-sm text-light"
@@ -319,7 +321,7 @@ export default function PosTerminalPage() {
             type="button"
             className="btn btn-sm d-flex align-items-center gap-1.5"
             style={{ background: 'rgba(220, 69, 69, 0.2)', border: '1px solid rgba(220, 69, 69, 0.35)', color: '#FCA5A5' }}
-            onClick={() => { logout(); navigate('/login'); }}
+            onClick={() => { logout(); navigate('/pos'); }}
           >
             <LogOut size={14} /> <span className="d-none d-sm-inline">Sign Out</span>
           </button>

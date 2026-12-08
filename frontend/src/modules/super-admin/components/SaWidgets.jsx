@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -685,7 +686,7 @@ export function SaModal({ open, onClose, title, subtitle, children, size = 'md' 
   const reduce = useReducedMotion();
   const maxW = { sm: 420, md: 580, lg: 840, xl: 1040 }[size] || 580;
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
@@ -738,7 +739,8 @@ export function SaModal({ open, onClose, title, subtitle, children, size = 'md' 
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }
 

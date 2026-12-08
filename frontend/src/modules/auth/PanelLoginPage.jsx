@@ -24,9 +24,9 @@ import Modal from '../../components/common/Modal';
 export const PANEL_CONFIGS = {
   superadmin: {
     key: 'superadmin',
-    path: '/superadmin',
+    path: '/admin',
     badge: 'EXECUTIVE GOVERNANCE',
-    title: 'Super Admin Portal',
+    title: 'Admin Panel',
     headline: 'Enterprise Command, Perfected.',
     description:
       'Centralized governance for user provisioning, role-based access control, financial P&L telemetry, and system configuration.',
@@ -39,7 +39,7 @@ export const PANEL_CONFIGS = {
     allowedRoles: ['super_admin'],
     targetRoute: '/admin/dashboard',
     demoEmail: 'admin@aureliaerp.com',
-    demoLabel: 'Super Admin',
+    demoLabel: 'Admin',
     colors: {
       pageBg:
         'radial-gradient(circle at 18% 18%, rgba(115, 87, 246, 0.24) 0%, transparent 48%), radial-gradient(circle at 85% 82%, rgba(244, 185, 66, 0.16) 0%, transparent 45%), #0B1020',
