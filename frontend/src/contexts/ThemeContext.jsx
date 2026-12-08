@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import api from '../api/client';
+import api, { getStoredToken } from '../api/client';
 
 const ThemeContext = createContext(null);
 
@@ -14,7 +14,7 @@ export function ThemeProvider({ children }) {
   const toggleTheme = async () => {
     const next = theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
-    if (localStorage.getItem('erp_token')) {
+    if (getStoredToken()) {
       try {
         await api.put('/auth/theme', { theme_preference: next });
       } catch {

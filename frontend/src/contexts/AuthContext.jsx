@@ -1,22 +1,23 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import api from '../api/client';
+import api, { clearStoredAuth, getStoredToken, setStoredAuth } from '../api/client';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
-      const saved = localStorage.getItem('erp_user');
+      getStoredToken();
+      const saved = sessionStorage.getItem('erp_user') || localStorage.getItem('erp_user');
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
     }
   });
   const [settings, setSettings] = useState(null);
-  const [loading, setLoading] = useState(Boolean(localStorage.getItem('erp_token')));
+  const [loading, setLoading] = useState(Boolean(getStoredToken()));
 
   const refreshMe = useCallback(async () => {
-    const token = localStorage.getItem('erp_token');
+    const token = getStoredToken();
     if (!token) {
       setLoading(false);
       return;
@@ -27,11 +28,10 @@ export function AuthProvider({ children }) {
         api.get('/settings'),
       ]);
       setUser(meRes.data.user);
-      localStorage.setItem('erp_user', JSON.stringify(meRes.data.user));
+      setStoredAuth(token, meRes.data.user);
       setSettings(settingsRes.data.settings);
     } catch {
-      localStorage.removeItem('erp_token');
-      localStorage.removeItem('erp_user');
+      clearStoredAuth();
       setUser(null);
     } finally {
       setLoading(false);
@@ -44,8 +44,7 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const { data } = await api.post('/auth/login', { email, password });
-    localStorage.setItem('erp_token', data.token);
-    localStorage.setItem('erp_user', JSON.stringify(data.user));
+    setStoredAuth(data.token, data.user);
     setUser(data.user);
     try {
       const sRes = await api.get('/settings');
@@ -62,8 +61,7 @@ export function AuthProvider({ children }) {
     } catch {
       // ignore
     }
-    localStorage.removeItem('erp_token');
-    localStorage.removeItem('erp_user');
+    clearStoredAuth();
     setUser(null);
   };
 
