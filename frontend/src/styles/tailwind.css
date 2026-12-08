@@ -6,3 +6,12 @@
     letter-spacing: 0.03em;
   }
 }
+
+.burger-site {
+  --bs-link-color-rgb: 245, 239, 230;
+  --bs-link-hover-color-rgb: 232, 154, 60;
+}
+
+.burger-site a {
+  text-decoration: none;
+}
