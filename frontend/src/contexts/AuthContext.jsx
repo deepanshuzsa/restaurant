@@ -7,7 +7,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
       getStoredToken();
-      const saved = sessionStorage.getItem('erp_user') || localStorage.getItem('erp_user');
+      const saved = sessionStorage.getItem('erp_user');
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
