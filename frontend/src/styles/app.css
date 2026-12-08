@@ -234,6 +234,13 @@ h1, h2, h3, h4, h5, h6, .font-display {
   box-shadow: 0 0 0 3px var(--panel-accent-soft);
 }
 
+.form-control:disabled, .form-select:disabled {
+  background-color: var(--bg-surface-alt);
+  color: var(--text-muted);
+  border-color: var(--border-subtle);
+  opacity: 0.72;
+}
+
 .form-check-input:checked {
   background-color: var(--panel-accent);
   border-color: var(--panel-accent);

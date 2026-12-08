@@ -57,6 +57,8 @@
 }
 
 [data-theme='dark'] .mgr-shell {
+  --mgr-forest: #E8F3EC;
+  --mgr-emerald: #34D399;
   --mgr-bg-app: #0C1A16;
   --mgr-surface: #12241F;
   --mgr-surface-ivory: #162B25;

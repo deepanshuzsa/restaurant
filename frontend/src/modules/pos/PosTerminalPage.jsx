@@ -396,9 +396,14 @@ export default function PosTerminalPage() {
                     className="erp-pos-tile w-100 text-start p-0 h-100 d-flex flex-column justify-content-between overflow-hidden"
                     style={{ color: 'var(--text-primary)' }}
                   >
-                    <div className="position-relative w-100" style={{ height: 108, backgroundColor: 'var(--bg-surface-alt)' }}>
+                    <div className="position-relative w-100 flex-shrink-0" style={{ height: 112, backgroundColor: 'var(--bg-surface-alt)' }}>
                       {item.image ? (
-                        <img src={item.image} alt={item.name} className="w-100 h-100 object-fit-cover" />
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="d-block w-100 h-100 object-fit-cover"
+                          style={{ height: 112 }}
+                        />
                       ) : (
                         <div
                           className="w-100 h-100 d-flex flex-column align-items-center justify-content-center"
@@ -525,8 +530,8 @@ export default function PosTerminalPage() {
               {/* Cart Items */}
               <div className="flex-grow-1 overflow-auto border-top border-bottom py-2 mb-3" style={{ borderColor: 'var(--border-color)', maxHeight: 270 }}>
                 {cart.length === 0 ? (
-                  <div className="text-center py-5 text-muted small">
-                    <ShoppingCart size={32} className="mb-2 opacity-50" />
+                  <div className="text-center py-5 small" style={{ color: 'var(--text-secondary)' }}>
+                    <ShoppingCart size={32} className="mb-2 opacity-75" />
                     <div>Tap food items on the left to build order</div>
                   </div>
                 ) : (

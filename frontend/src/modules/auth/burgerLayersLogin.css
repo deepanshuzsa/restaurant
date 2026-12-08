@@ -1,0 +1,255 @@
+/* ==========================================================================
+   BURGER LAYERS — MULTI-PANEL ANIMATED LOGIN SYSTEM (.bl-login-root)
+   Dynamically adopts each panel's exact inner color combination:
+   - Admin (.ws-superadmin): Midnight Navy / Deep Indigo / Electric Violet / Gold
+   - Manager (.ws-manager): Deep Forest Green / Emerald / Champagne Gold
+   - POS (.ws-pos): Charcoal / Burgundy / Burnt Orange / Amber
+   - Kitchen (.ws-kitchen): Deep Charcoal / Dark Slate / Electric Orange / Teal
+   ========================================================================== */
+
+.bl-login-root {
+  --ws-bg: #0B1020;
+  --ws-panel: #10172A;
+  --ws-secondary: #292C64;
+  --ws-accent: #7357F6;
+  --ws-accent2: #4169E1;
+  --ws-gold: #F4B942;
+  --ws-input-bg: #121931;
+  --ws-border: rgba(115, 87, 246, 0.45);
+  --ws-glow: rgba(115, 87, 246, 0.36);
+
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--ws-bg);
+  background-image:
+    radial-gradient(circle at 14% 18%, var(--ws-glow) 0%, transparent 46%),
+    radial-gradient(circle at 86% 18%, color-mix(in srgb, var(--ws-accent2) 32%, transparent) 0%, transparent 45%),
+    radial-gradient(circle at 50% 92%, var(--ws-secondary) 0%, transparent 62%);
+  color: #FFFFFF;
+  position: relative;
+  overflow-x: clip;
+  overflow-y: auto;
+  transition: background-color 450ms ease;
+}
+
+/* Panel 1: Admin Panel (Midnight Navy, Indigo, Electric Violet, Gold) */
+.bl-login-root.ws-superadmin {
+  --ws-bg: #0B1020;
+  --ws-panel: #10172A;
+  --ws-secondary: #292C64;
+  --ws-accent: #7357F6;
+  --ws-accent2: #35C6E8;
+  --ws-gold: #F4B942;
+  --ws-input-bg: #121931;
+  --ws-border: rgba(115, 87, 246, 0.48);
+  --ws-glow: rgba(115, 87, 246, 0.34);
+}
+
+/* Panel 2: Restaurant Manager (Deep Forest Green, Emerald, Champagne Gold) */
+.bl-login-root.ws-manager {
+  --ws-bg: #071612;
+  --ws-panel: #0D2720;
+  --ws-secondary: #153D32;
+  --ws-accent: #21866A;
+  --ws-accent2: #D8B56D;
+  --ws-gold: #D8B56D;
+  --ws-input-bg: #0F231D;
+  --ws-border: rgba(33, 134, 106, 0.5);
+  --ws-glow: rgba(33, 134, 106, 0.32);
+}
+
+/* Panel 3: POS Cashier (Charcoal, Burgundy, Burnt Orange) */
+.bl-login-root.ws-pos {
+  --ws-bg: #120B0D;
+  --ws-panel: #18181B;
+  --ws-secondary: #4C1023;
+  --ws-accent: #EA580C;
+  --ws-accent2: #881337;
+  --ws-gold: #FB923C;
+  --ws-input-bg: #1F1317;
+  --ws-border: rgba(234, 88, 12, 0.48);
+  --ws-glow: rgba(234, 88, 12, 0.32);
+}
+
+/* Panel 4: Kitchen Chef (Deep Charcoal, Dark Slate, Electric Orange, Ready Teal) */
+.bl-login-root.ws-kitchen {
+  --ws-bg: #111418;
+  --ws-panel: #1B222B;
+  --ws-secondary: #252D37;
+  --ws-accent: #FF7A1A;
+  --ws-accent2: #20C997;
+  --ws-gold: #FFD166;
+  --ws-input-bg: #181F28;
+  --ws-border: rgba(255, 122, 26, 0.5);
+  --ws-glow: rgba(255, 122, 26, 0.3);
+}
+
+/* Animated Background Wave Ribbons */
+.bl-wave-ribbon {
+  position: fixed;
+  width: 140vw;
+  height: 360px;
+  left: -20vw;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, var(--ws-glow) 0%, transparent 72%);
+  filter: blur(46px);
+  pointer-events: none;
+  z-index: 0;
+  animation: blWaveFloat 16s ease-in-out infinite alternate;
+}
+
+.bl-wave-ribbon.r2 {
+  top: 52%;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--ws-accent2) 26%, transparent) 0%, transparent 74%);
+  animation-duration: 21s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes blWaveFloat {
+  0% { transform: translateY(-18px) rotate(-2deg) scale(1); }
+  100% { transform: translateY(22px) rotate(2deg) scale(1.06); }
+}
+
+/* Glassmorphic Main Panels */
+.bl-panel {
+  position: relative;
+  border-radius: 26px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--ws-secondary) 86%, transparent) 0%, color-mix(in srgb, var(--ws-panel) 95%, transparent) 55%, var(--ws-bg) 100%);
+  border: 1px solid var(--ws-border);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.8),
+    0 0 40px var(--ws-glow),
+    0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  overflow: hidden;
+  color: #FFFFFF;
+  transition: border-color 350ms ease, box-shadow 350ms ease;
+}
+
+/* Left Showcase Video */
+.bl-showcase-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.82;
+  pointer-events: none;
+}
+
+.bl-showcase-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--ws-bg) 0%, color-mix(in srgb, var(--ws-panel) 84%, transparent) 44%, color-mix(in srgb, var(--ws-bg) 28%, transparent) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, transparent 32%, var(--ws-bg) 100%);
+  pointer-events: none;
+}
+
+.bl-gradient-text {
+  background: linear-gradient(135deg, var(--ws-accent) 0%, var(--ws-accent2) 55%, var(--ws-gold) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Feature Cards on Left Panel */
+.bl-feature-card {
+  background: color-mix(in srgb, var(--ws-panel) 86%, transparent);
+  border: 1px solid var(--ws-border);
+  border-radius: 16px;
+  padding: 0.85rem 0.95rem;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 16px var(--ws-glow);
+  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.bl-feature-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--ws-accent);
+  box-shadow: 0 14px 30px var(--ws-glow);
+}
+
+/* Panel-Themed Inputs */
+.bl-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 2.75rem 0 2.75rem;
+  border-radius: 13px;
+  background: var(--ws-input-bg);
+  border: 1.5px solid var(--ws-border);
+  color: #FFFFFF;
+  font-size: 0.92rem;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.bl-input::placeholder {
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.bl-input:focus {
+  outline: none;
+  border-color: var(--ws-accent);
+  box-shadow: 0 0 0 3px var(--ws-glow), 0 0 18px var(--ws-glow);
+}
+
+/* Neon Sign In Button */
+.bl-submit-btn {
+  width: 100%;
+  height: 48px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--ws-accent) 0%, var(--ws-accent2) 100%);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.96rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-shadow: 0 10px 28px -4px var(--ws-glow), 0 0 22px var(--ws-glow);
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+  cursor: pointer;
+}
+
+.bl-submit-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 14px 34px -4px var(--ws-glow);
+}
+
+.bl-submit-btn:active {
+  transform: scale(0.985);
+}
+
+.bl-submit-btn:disabled {
+  opacity: 0.65;
+  transform: none;
+}
+
+/* Workspace Role Cards */
+.bl-role-card {
+  border-radius: 15px;
+  padding: 0.75rem 0.65rem;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.bl-role-card:hover {
+  transform: translateY(-4px);
+}
+
+/* Bottom Footer */
+.bl-footer {
+  border-top: 1px solid var(--ws-border);
+  background: color-mix(in srgb, var(--ws-bg) 92%, transparent);
+  backdrop-filter: blur(14px);
+  position: relative;
+  z-index: 2;
+}
