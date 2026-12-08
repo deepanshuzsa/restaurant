@@ -9,8 +9,7 @@ const SIGNATURE_BURGERS = [
     calories: '780 kcal',
     protein: '46g Protein',
     tags: ['Dry-Aged', 'Double Smash', 'Hokkaido Brioche'],
-    accent: 'from-[#E89A3C] to-[#D94E28]',
-    featured: true,
+    accent: 'linear-gradient(135deg, #E89A3C 0%, #D94E28 100%)',
   },
   {
     name: 'EMBER & TRUFFLE',
@@ -19,8 +18,7 @@ const SIGNATURE_BURGERS = [
     calories: '740 kcal',
     protein: '42g Protein',
     tags: ['Black Truffle', 'Swiss Melt', 'Umami Crust'],
-    accent: 'from-[#D94E28] to-[#9E2A2B]',
-    featured: false,
+    accent: 'linear-gradient(135deg, #D94E28 0%, #9E2A2B 100%)',
   },
   {
     name: 'HOKKAIDO GOLD',
@@ -29,8 +27,7 @@ const SIGNATURE_BURGERS = [
     calories: '860 kcal',
     protein: '52g Protein',
     tags: ['Wagyu Blend', 'Smoked Gouda', 'Signature'],
-    accent: 'from-[#F5B864] to-[#E89A3C]',
-    featured: false,
+    accent: 'linear-gradient(135deg, #F5B864 0%, #E89A3C 100%)',
   },
   {
     name: 'SCORCHED JALAPEÑO',
@@ -39,80 +36,106 @@ const SIGNATURE_BURGERS = [
     calories: '710 kcal',
     protein: '44g Protein',
     tags: ['Fiery Heat', 'Pepper Jack', 'Habanero Honey'],
-    accent: 'from-[#E98A36] to-[#DC4545]',
-    featured: false,
+    accent: 'linear-gradient(135deg, #E98A36 0%, #DC4545 100%)',
   },
 ];
 
 export default function CraftedShowcase() {
   return (
-    <section id="menu" className="border-t border-white/10 bg-[#0D0D0D] py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div id="story" className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#E89A3C]">
+    <section
+      id="menu"
+      className="py-5 border-top"
+      style={{ background: '#0D0E13', borderColor: 'rgba(255,255,255,0.08)' }}
+    >
+      <div className="container-xl px-3 px-md-4 py-4">
+        <div className="row align-items-end g-3 mb-5">
+          <div className="col-lg-7">
+            <span className="small fw-bold text-uppercase" style={{ color: '#E89A3C', letterSpacing: '0.2em', fontSize: '0.72rem' }}>
               Signature Creations
             </span>
-            <h2 className="font-condensed mt-2 text-5xl tracking-wide text-[#F5EFE6] sm:text-6xl">
+            <h2
+              className="fw-bold mt-2 mb-0"
+              style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(2.4rem, 4.5vw, 3.6rem)', color: '#FAF8F3', letterSpacing: '0.03em' }}
+            >
               CRAFTED LAYER BY LAYER
             </h2>
           </div>
-          <p className="max-w-md text-sm leading-relaxed text-[#F5EFE6]/70">
-            Every burger is smashed to order on a 450°F cast-iron griddle for lacy, caramelized Maillard edges and locked-in juices.
-          </p>
+          <div className="col-lg-5">
+            <p className="small mb-0" style={{ color: 'rgba(250, 248, 243, 0.68)', lineHeight: 1.65 }}>
+              Every burger is smashed to order on a 450°F cast-iron griddle for lacy, caramelized Maillard edges and locked-in juices.
+            </p>
+          </div>
         </div>
 
-        {/* Cards Grid */}
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="row g-4">
           {SIGNATURE_BURGERS.map((burger, idx) => (
-            <motion.article
-              key={burger.name}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.45, delay: idx * 0.08 }}
-              whileHover={{ y: -8 }}
-              className="group relative flex flex-col justify-between rounded-2xl border border-white/10 bg-[#151412] p-6 transition-colors hover:border-[#E89A3C]/50"
-            >
-              <div>
-                <div className="mb-5 flex items-center justify-between">
-                  <span className={`inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${burger.accent} text-[#0D0D0D]`}>
-                    <Flame size={19} strokeWidth={2.4} />
-                  </span>
-                  <span className="font-mono text-lg font-bold text-[#E89A3C]">{burger.price}</span>
-                </div>
-
-                <h3 className="font-condensed text-3xl tracking-wide text-[#F5EFE6] transition-colors group-hover:text-[#E89A3C]">
-                  {burger.name}
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-[#F5EFE6]/70">
-                  {burger.tagline}
-                </p>
-
-                {/* Macro & Ingredient Tags */}
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {burger.tags.map((tag) => (
+            <div key={burger.name} className="col-12 col-sm-6 col-lg-3">
+              <motion.article
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.4, delay: idx * 0.06 }}
+                whileHover={{ y: -6 }}
+                className="h-100 d-flex flex-column justify-content-between rounded-4 p-4"
+                style={{
+                  background: '#15171F',
+                  border: '1px solid rgba(255, 255, 255, 0.09)',
+                  boxShadow: '0 14px 32px rgba(0, 0, 0, 0.35)',
+                }}
+              >
+                <div>
+                  <div className="d-flex align-items-center justify-content-between mb-4">
                     <span
-                      key={tag}
-                      className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#F5EFE6]/80"
+                      className="rounded-3 d-inline-flex align-items-center justify-content-center"
+                      style={{ width: 42, height: 42, background: burger.accent, color: '#0B0D12' }}
                     >
-                      {tag}
+                      <Flame size={19} strokeWidth={2.4} />
                     </span>
-                  ))}
-                </div>
-              </div>
+                    <span className="fs-5 fw-bold font-mono" style={{ color: '#E89A3C' }}>
+                      {burger.price}
+                    </span>
+                  </div>
 
-              <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-[11px] font-medium text-[#F5EFE6]/60">
-                <span>{burger.calories} • {burger.protein}</span>
-                <a
-                  href="#build-stack"
-                  className="inline-flex items-center gap-1 font-bold text-[#E89A3C] transition group-hover:translate-x-0.5 text-decoration-none"
+                  <h3
+                    className="fw-bold mb-2"
+                    style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: '1.85rem', letterSpacing: '0.04em', color: '#FAF8F3' }}
+                  >
+                    {burger.name}
+                  </h3>
+                  <p className="small mb-3" style={{ color: 'rgba(250, 248, 243, 0.68)', lineHeight: 1.55 }}>
+                    {burger.tagline}
+                  </p>
+
+                  <div className="d-flex flex-wrap gap-1.5 mb-3">
+                    {burger.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-2 py-1 rounded-2 fw-semibold text-uppercase"
+                        style={{
+                          fontSize: '0.64rem',
+                          letterSpacing: '0.06em',
+                          background: 'rgba(255, 255, 255, 0.05)',
+                          border: '1px solid rgba(255, 255, 255, 0.1)',
+                          color: 'rgba(250, 248, 243, 0.8)',
+                        }}
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div
+                  className="pt-3 border-top d-flex align-items-center justify-content-between small"
+                  style={{ borderColor: 'rgba(255, 255, 255, 0.08)', color: 'rgba(250, 248, 243, 0.55)', fontSize: '0.75rem' }}
                 >
-                  Customize <ArrowUpRight size={13} />
-                </a>
-              </div>
-            </motion.article>
+                  <span>{burger.calories} • {burger.protein}</span>
+                  <a href="#build-stack" className="fw-bold text-decoration-none d-inline-flex align-items-center gap-1" style={{ color: '#E89A3C' }}>
+                    Customize <ArrowUpRight size={14} />
+                  </a>
+                </div>
+              </motion.article>
+            </div>
           ))}
         </div>
       </div>

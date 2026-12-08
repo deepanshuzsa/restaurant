@@ -1,16 +1,25 @@
 :root {
-  /* Brand & Foundation Palette */
-  --erp-primary-dark: #171717;
-  --erp-rich-black: #101010;
+  /* =========================================================
+     RESTAURANT ERP — COMMERCIAL SAAS DESIGN SYSTEM TOKENS
+     ========================================================= */
+
+  /* Core Brand & Neutral Palette */
+  --erp-midnight: #0F172A;
+  --erp-charcoal: #18181B;
+  --erp-royal-navy: #172554;
   --erp-gold: #C6A15B;
-  --erp-gold-soft: rgba(198, 161, 91, 0.14);
-  --erp-ivory: #F8F5EF;
-  --erp-soft-grey: #F3F4F6;
-  --erp-dark-slate: #252B36;
-  --erp-emerald: #16866A;
-  --erp-emerald-soft: rgba(22, 134, 106, 0.14);
+  --erp-champagne: #E7C98B;
+  --erp-ivory: #FAF8F3;
+
+  /* Panel Accents */
+  --erp-emerald: #087F5B;
+  --erp-teal: #0F766E;
   --erp-royal-blue: #4169E1;
-  --erp-orange: #E98A36;
+  --erp-indigo: #6366F1;
+  --erp-coral: #F97360;
+  --erp-burnt-orange: #EA580C;
+  --erp-burgundy: #881337;
+  --erp-lavender: #EDE9FE;
 
   /* Semantic Status */
   --erp-success: #16A36A;
@@ -18,71 +27,124 @@
   --erp-danger: #DC4545;
   --erp-info: #3986D8;
 
+  /* Soft Tints */
+  --erp-gold-soft: rgba(198, 161, 91, 0.14);
+  --erp-emerald-soft: rgba(8, 127, 91, 0.12);
+  --erp-teal-soft: rgba(15, 118, 110, 0.12);
+  --erp-orange-soft: rgba(234, 88, 12, 0.12);
+  --erp-burgundy-soft: rgba(136, 19, 55, 0.12);
+  --erp-indigo-soft: rgba(99, 102, 241, 0.14);
+
   /* Light Theme Surface Tokens */
-  --bg-app: #F3F4F6;
+  --bg-app: #F3F1EB;
   --bg-surface: #FFFFFF;
-  --bg-surface-alt: #F8F5EF;
-  --bg-sidebar: #171717;
-  --bg-topbar: rgba(255, 255, 255, 0.92);
-  --text-primary: #171717;
-  --text-secondary: #525866;
-  --text-muted: #868C98;
-  --border-color: #E2E4E9;
-  --border-subtle: rgba(23, 23, 23, 0.08);
-  --shadow-sm: 0 1px 3px rgba(16, 16, 16, 0.05);
-  --shadow-md: 0 8px 24px rgba(16, 16, 16, 0.08);
-  --shadow-lg: 0 16px 40px rgba(16, 16, 16, 0.12);
+  --bg-surface-elevated: #FFFFFF;
+  --bg-surface-alt: #F9F7F2;
+  --bg-sidebar: linear-gradient(180deg, #101218 0%, #18181B 100%);
+  --bg-topbar: rgba(255, 255, 255, 0.88);
+  --bg-input: #FFFFFF;
+  --bg-table-head: #F7F5EF;
+  --bg-table-hover: rgba(198, 161, 91, 0.055);
+
+  --text-primary: #111827;
+  --text-secondary: #4B5563;
+  --text-muted: #6B7280;
+
+  --border-color: rgba(17, 24, 39, 0.09);
+  --border-subtle: rgba(17, 24, 39, 0.055);
+  --border-strong: rgba(17, 24, 39, 0.16);
+
+  --shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.04);
+  --shadow-sm: 0 2px 10px rgba(17, 24, 39, 0.045), 0 1px 3px rgba(17, 24, 39, 0.03);
+  --shadow-md: 0 12px 32px -8px rgba(17, 24, 39, 0.09), 0 4px 12px -4px rgba(17, 24, 39, 0.04);
+  --shadow-lg: 0 24px 52px -12px rgba(17, 24, 39, 0.16), 0 8px 20px -6px rgba(17, 24, 39, 0.08);
+  --shadow-glow: 0 0 0 1px var(--panel-accent-soft), 0 10px 28px -6px var(--panel-accent-soft);
 
   /* Typography */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* Radii & Transitions */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  /* Radii & Motion */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
   --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
   --transition-med: 260ms cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Panel Accent Default */
+  /* Default Panel Accent */
   --panel-accent: var(--erp-emerald);
+  --panel-accent-secondary: var(--erp-teal);
   --panel-accent-soft: var(--erp-emerald-soft);
+  --panel-accent-text: #FFFFFF;
+  --panel-gradient: linear-gradient(135deg, #065F46 0%, #087F5B 55%, #0F766E 100%);
 }
 
 [data-theme='dark'] {
-  --bg-app: #101010;
-  --bg-surface: #171717;
-  --bg-surface-alt: #1F2229;
-  --bg-sidebar: #101010;
-  --bg-topbar: rgba(23, 23, 23, 0.92);
-  --text-primary: #F8F5EF;
-  --text-secondary: #B4B8C2;
-  --text-muted: #7C8290;
-  --border-color: #2A2E37;
-  --border-subtle: rgba(248, 245, 239, 0.08);
-  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.6);
+  --bg-app: #0A0C10;
+  --bg-surface: #13161E;
+  --bg-surface-elevated: #181C26;
+  --bg-surface-alt: #171B24;
+  --bg-sidebar: linear-gradient(180deg, #080A0E 0%, #10131B 100%);
+  --bg-topbar: rgba(19, 22, 30, 0.88);
+  --bg-input: #0E1117;
+  --bg-table-head: rgba(255, 255, 255, 0.03);
+  --bg-table-hover: rgba(255, 255, 255, 0.035);
+
+  --text-primary: #FAF8F3;
+  --text-secondary: #B4BAC6;
+  --text-muted: #7C8494;
+
+  --border-color: rgba(250, 248, 243, 0.09);
+  --border-subtle: rgba(250, 248, 243, 0.05);
+  --border-strong: rgba(250, 248, 243, 0.16);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.65);
 }
 
-/* Panel-Specific Identities */
+/* =========================================================
+   PANEL-WISE DESIGN IDENTITIES
+   ========================================================= */
+
+/* Panel 1: Super Admin — Executive Obsidian, Slate & Antique Gold */
 .panel-super-admin {
   --panel-accent: #C6A15B;
+  --panel-accent-secondary: #E7C98B;
   --panel-accent-soft: rgba(198, 161, 91, 0.16);
+  --panel-accent-text: #111827;
+  --panel-gradient: linear-gradient(135deg, #14161D 0%, #1F2430 55%, #342A18 100%);
+  --bg-sidebar: linear-gradient(180deg, #0E1015 0%, #171921 100%);
 }
 
+/* Panel 2: Restaurant Manager — Modern Hospitality Emerald & Teal */
 .panel-manager {
-  --panel-accent: #16866A;
-  --panel-accent-soft: rgba(22, 134, 106, 0.14);
+  --panel-accent: #087F5B;
+  --panel-accent-secondary: #0F766E;
+  --panel-accent-soft: rgba(8, 127, 91, 0.14);
+  --panel-accent-text: #FFFFFF;
+  --panel-gradient: linear-gradient(135deg, #064E3B 0%, #087F5B 55%, #0F766E 100%);
+  --bg-sidebar: linear-gradient(180deg, #091715 0%, #0F2320 100%);
 }
 
+/* Panel 3: POS / Cashier — Commercial Burnt Orange, Charcoal & Burgundy */
 .panel-pos {
-  --panel-accent: #E98A36;
-  --panel-accent-soft: rgba(233, 138, 54, 0.15);
+  --panel-accent: #EA580C;
+  --panel-accent-secondary: #881337;
+  --panel-accent-soft: rgba(234, 88, 12, 0.14);
+  --panel-accent-text: #FFFFFF;
+  --panel-gradient: linear-gradient(135deg, #18181B 0%, #4C1023 55%, #EA580C 100%);
 }
 
+/* Panel 4: Kitchen / Chef — High-Contrast KDS Slate, Royal Blue & Indigo */
 .panel-kitchen {
   --panel-accent: #4169E1;
+  --panel-accent-secondary: #6366F1;
   --panel-accent-soft: rgba(65, 105, 225, 0.18);
+  --panel-accent-text: #FFFFFF;
+  --panel-gradient: linear-gradient(135deg, #0F172A 0%, #172554 100%);
 }

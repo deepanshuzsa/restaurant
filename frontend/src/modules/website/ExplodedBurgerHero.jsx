@@ -1,6 +1,7 @@
-import { useRef } from 'react';
-import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
-import { ArrowDown, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { ArrowRight, Award, Clock, Flame, Layers, Lock, Sparkles } from 'lucide-react';
 import {
   BottomBunSvg,
   CheddarSliceSvg,
@@ -13,215 +14,214 @@ import {
 } from './BurgerArt';
 
 const BURGER_LAYERS = [
-  {
-    id: 'top-bun',
-    Component: TopBunSvg,
-    yRange: [0, -175],
-    rotate: -3,
-    side: 'left',
-    badge: 'Toasted Hokkaido Brioche',
-    detail: 'Butter-glazed dome • White & black sesame',
-    zIndex: 8,
-  },
-  {
-    id: 'onion-rings',
-    Component: OnionRingsSvg,
-    yRange: [-10, -118],
-    rotate: 2.5,
-    side: 'right',
-    badge: 'Crispy Caramelized Onion Rings',
-    detail: 'Beer-battered shallots • Golden crunch',
-    zIndex: 7,
-  },
-  {
-    id: 'cheddar',
-    Component: CheddarSliceSvg,
-    yRange: [-16, -65],
-    rotate: -2,
-    side: 'left',
-    badge: '24-Month Aged Sharp Cheddar',
-    detail: 'Double-draped & torch-melted',
-    zIndex: 6,
-  },
-  {
-    id: 'patty',
-    Component: SmashPattySvg,
-    yRange: [-22, -5],
-    rotate: 1.5,
-    side: 'right',
-    badge: '45-Day Dry-Aged Brisket Blend',
-    detail: 'Double 110g smash • Lacy seared crust',
-    zIndex: 5,
-  },
-  {
-    id: 'tomato',
-    Component: TomatoSliceSvg,
-    yRange: [-26, 52],
-    rotate: -2.2,
-    side: 'left',
-    badge: 'Vine-Ripened Heirloom Tomato',
-    detail: 'Flaky sea salt • Thick-cut slice',
-    zIndex: 4,
-  },
-  {
-    id: 'lettuce',
-    Component: LettuceSvg,
-    yRange: [-30, 105],
-    rotate: 2,
-    side: 'right',
-    badge: 'Crisp Hydroponic Butter Lettuce',
-    detail: 'Chilled crunch • Farm-to-griddle',
-    zIndex: 3,
-  },
-  {
-    id: 'sauce',
-    Component: SauceDrizzleSvg,
-    yRange: [-34, 152],
-    rotate: -1.5,
-    side: 'left',
-    badge: 'House Smoky Chipotle Glaze',
-    detail: 'Roasted garlic • Ember chili emulsion',
-    zIndex: 2,
-  },
-  {
-    id: 'bottom-bun',
-    Component: BottomBunSvg,
-    yRange: [-38, 198],
-    rotate: 1,
-    side: 'right',
-    badge: 'Butter-Griddled Brioche Base',
-    detail: 'Sealed crisp to hold every juice',
-    zIndex: 1,
-  },
+  { id: 'top-bun', Component: TopBunSvg, name: 'Toasted Hokkaido Brioche', detail: 'Butter-glazed dome • White & black sesame' },
+  { id: 'onion-rings', Component: OnionRingsSvg, name: 'Caramelized Onion Rings', detail: 'Beer-battered shallots • Golden crunch' },
+  { id: 'cheddar', Component: CheddarSliceSvg, name: '24-Month Aged Cheddar', detail: 'Double-draped & torch-melted' },
+  { id: 'patty', Component: SmashPattySvg, name: '45-Day Dry-Aged Brisket', detail: 'Double 110g smash • Lacy seared crust' },
+  { id: 'tomato', Component: TomatoSliceSvg, name: 'Heirloom Tomato', detail: 'Vine-ripened • Flaky Maldon sea salt' },
+  { id: 'lettuce', Component: LettuceSvg, name: 'Hydroponic Butter Lettuce', detail: 'Chilled crunch • Farm-to-griddle' },
+  { id: 'sauce', Component: SauceDrizzleSvg, name: 'Smoky Chipotle Glaze', detail: 'Roasted garlic • Ember chili emulsion' },
+  { id: 'bottom-bun', Component: BottomBunSvg, name: 'Griddled Brioche Base', detail: 'Sealed crisp to hold every juice' },
 ];
 
-function ExplodedLayer({ layer, progress }) {
-  const y = useTransform(progress, [0.05, 0.85], layer.yRange);
-  const rotate = useTransform(progress, [0.05, 0.85], [0, layer.rotate]);
-  const calloutOpacity = useTransform(progress, [0.22, 0.55], [0, 1]);
-  const calloutX = useTransform(
-    progress,
-    [0.22, 0.55],
-    [layer.side === 'left' ? 28 : -28, 0]
-  );
-
-  const LayerSvg = layer.Component;
-  const isLeft = layer.side === 'left';
-
-  return (
-    <motion.div
-      style={{ y, rotate, zIndex: layer.zIndex }}
-      className="relative flex w-full items-center justify-center will-change-transform"
-    >
-      {/* Burger Layer Visual */}
-      <div
-        className="w-[240px] sm:w-[300px] md:w-[340px]"
-        style={{ filter: 'drop-shadow(0 18px 24px rgba(0, 0, 0, 0.65))' }}
-      >
-        <LayerSvg />
-      </div>
-
-      {/* Leader Line & Floating Callout Badge (Desktop & Tablet) */}
-      <motion.div
-        style={{ opacity: calloutOpacity, x: calloutX }}
-        className={`pointer-events-none absolute top-1/2 hidden -translate-y-1/2 items-center gap-2.5 lg:flex ${
-          isLeft ? 'right-[calc(50%+185px)] flex-row-reverse text-right' : 'left-[calc(50%+185px)] flex-row text-left'
-        }`}
-      >
-        <div className="h-[1px] w-14 bg-gradient-to-r from-[#E89A3C] to-[#D94E28]" />
-        <div className="h-2 w-2 rounded-full bg-[#E89A3C] shadow-[0_0_10px_#E89A3C]" />
-        <div className="min-w-[215px] rounded-xl border border-[#E89A3C]/30 bg-[#141311]/90 px-3.5 py-2 backdrop-blur-md">
-          <div className="text-xs font-bold uppercase tracking-wide text-[#E89A3C]">
-            {layer.badge}
-          </div>
-          <div className="text-[11px] text-[#F5EFE6]/70">{layer.detail}</div>
-        </div>
-      </motion.div>
-    </motion.div>
-  );
-}
-
 export default function ExplodedBurgerHero() {
-  const containerRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start start', 'end end'],
-  });
-
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 22,
-    restDelta: 0.001,
-  });
-
-  const titleOpacity = useTransform(smoothProgress, [0, 0.28], [1, 0.15]);
-  const titleScale = useTransform(smoothProgress, [0, 0.3], [1, 0.92]);
-  const mobileBadgeOpacity = useTransform(smoothProgress, [0.3, 0.6], [0, 1]);
+  const [exploded, setExploded] = useState(false);
+  const [activeLayer, setActiveLayer] = useState(BURGER_LAYERS[3]);
 
   return (
     <section
       id="hero"
-      ref={containerRef}
-      className="relative h-[235vh] bg-[#0D0D0D]"
+      className="position-relative overflow-hidden py-5"
+      style={{
+        background:
+          'radial-gradient(circle at 75% 35%, rgba(232, 154, 60, 0.16) 0%, transparent 48%), radial-gradient(circle at 15% 80%, rgba(217, 78, 40, 0.12) 0%, transparent 45%), #0B0D12',
+        minHeight: 'calc(100vh - 76px)',
+        display: 'flex',
+        alignItems: 'center',
+      }}
     >
-      {/* Sticky Viewport Stage */}
-      <div className="sticky top-16 flex h-[calc(100vh-4rem)] flex-col items-center justify-center overflow-hidden px-4">
-        {/* Radial Ember Glow */}
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 48%, rgba(217, 78, 40, 0.18) 0%, rgba(232, 154, 60, 0.08) 32%, rgba(13, 13, 13, 0) 68%)',
-          }}
-        />
+      <div className="container-xl px-3 px-md-4 py-4">
+        <div className="row align-items-center g-5">
+          {/* Left Editorial Column */}
+          <div className="col-lg-6">
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
+              <div
+                className="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill mb-3"
+                style={{
+                  background: 'rgba(232, 154, 60, 0.12)',
+                  border: '1px solid rgba(232, 154, 60, 0.32)',
+                  color: '#E7C98B',
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.14em',
+                }}
+              >
+                <Sparkles size={13} /> 8 PRECISION-ENGINEERED LAYERS
+              </div>
 
-        {/* Editorial Headline Behind / Above Stack */}
-        <motion.div
-          style={{ opacity: titleOpacity, scale: titleScale }}
-          className="relative z-0 mb-2 text-center"
-        >
-          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#E89A3C]/30 bg-[#E89A3C]/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E89A3C]">
-            <Sparkles size={12} /> 8 Precision-Engineered Layers
+              <h1
+                className="fw-bold mb-3"
+                style={{
+                  fontFamily: "'Bebas Neue', sans-serif",
+                  fontSize: 'clamp(3.2rem, 6.2vw, 5.4rem)',
+                  lineHeight: 0.96,
+                  letterSpacing: '0.02em',
+                  color: '#FAF8F3',
+                }}
+              >
+                ANATOMY OF <span style={{ color: '#E89A3C' }}>OBSESSION</span>
+              </h1>
+
+              <p className="mb-4" style={{ color: 'rgba(250, 248, 243, 0.72)', fontSize: '1.02rem', maxWidth: 520, lineHeight: 1.65 }}>
+                Experience our signature 45-day dry-aged double smash burger — seared at 450°F on cast iron, layered with aged cheddar and house-fermented chipotle glaze.
+              </p>
+
+              {/* CTA Row */}
+              <div className="d-flex flex-wrap align-items-center gap-3 mb-4">
+                <a
+                  href="#build-stack"
+                  className="btn rounded-pill px-4 py-2.5 fw-bold d-inline-flex align-items-center gap-2 text-decoration-none"
+                  style={{
+                    background: 'linear-gradient(135deg, #E89A3C 0%, #D94E28 100%)',
+                    color: '#0B0D12',
+                    boxShadow: '0 10px 28px rgba(217, 78, 40, 0.32)',
+                  }}
+                >
+                  Customize Your Stack <ArrowRight size={17} />
+                </a>
+                <Link
+                  to="/login"
+                  className="btn rounded-pill px-4 py-2.5 fw-semibold d-inline-flex align-items-center gap-2 text-decoration-none"
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.05)',
+                    border: '1px solid rgba(250, 248, 243, 0.18)',
+                    color: '#FAF8F3',
+                  }}
+                >
+                  <Lock size={15} style={{ color: '#E89A3C' }} /> Open Restaurant ERP
+                </Link>
+              </div>
+
+              {/* Telemetry Stats Strip */}
+              <div
+                className="row g-3 pt-4 border-top"
+                style={{ borderColor: 'rgba(255, 255, 255, 0.1)' }}
+              >
+                <div className="col-4">
+                  <div className="d-flex align-items-center gap-1.5 small fw-semibold" style={{ color: '#E89A3C' }}>
+                    <Flame size={15} /> 450°F Sear
+                  </div>
+                  <div className="small mt-0.5" style={{ color: 'rgba(250,248,243,0.55)', fontSize: '0.76rem' }}>
+                    Maillard crust
+                  </div>
+                </div>
+                <div className="col-4">
+                  <div className="d-flex align-items-center gap-1.5 small fw-semibold" style={{ color: '#E7C98B' }}>
+                    <Clock size={15} /> 12m Prep
+                  </div>
+                  <div className="small mt-0.5" style={{ color: 'rgba(250,248,243,0.55)', fontSize: '0.76rem' }}>
+                    Live KDS synced
+                  </div>
+                </div>
+                <div className="col-4">
+                  <div className="d-flex align-items-center gap-1.5 small fw-semibold" style={{ color: '#4ADE80' }}>
+                    <Award size={15} /> 4.9★ Rated
+                  </div>
+                  <div className="small mt-0.5" style={{ color: 'rgba(250,248,243,0.55)', fontSize: '0.76rem' }}>
+                    2,400+ reviews
+                  </div>
+                </div>
+              </div>
+            </motion.div>
           </div>
-          <h1 className="font-condensed text-6xl leading-[0.88] tracking-wide text-[#F5EFE6] sm:text-7xl md:text-8xl">
-            ANATOMY OF <span className="text-[#E89A3C]">OBSESSION</span>
-          </h1>
-          <p className="mx-auto mt-2 max-w-lg text-xs text-[#F5EFE6]/70 sm:text-sm">
-            Scroll to deconstruct our signature 45-day dry-aged double smash burger — every sear, melt, and crunch revealed.
-          </p>
-        </motion.div>
 
-        {/* Stacked / Exploding Burger Core */}
-        <div
-          id="ingredients"
-          className="relative z-10 flex w-full max-w-5xl flex-col items-center justify-center py-6"
-        >
-          <div className="relative flex flex-col items-center -space-y-6 sm:-space-y-7">
-            {BURGER_LAYERS.map((layer) => (
-              <ExplodedLayer key={layer.id} layer={layer} progress={smoothProgress} />
-            ))}
-          </div>
-        </div>
-
-        {/* Mobile Compact Ingredient Callout Strip */}
-        <motion.div
-          style={{ opacity: mobileBadgeOpacity }}
-          className="mt-4 flex flex-wrap justify-center gap-1.5 lg:hidden"
-        >
-          {BURGER_LAYERS.slice(0, 4).map((l) => (
-            <span
-              key={l.id}
-              className="rounded-full border border-[#E89A3C]/30 bg-[#161513]/90 px-2.5 py-1 text-[10px] font-semibold text-[#E89A3C]"
+          {/* Right Interactive Burger Anatomy Card */}
+          <div className="col-lg-6">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="rounded-4 p-4 p-md-5 position-relative overflow-hidden"
+              style={{
+                background: 'linear-gradient(160deg, rgba(25, 27, 36, 0.92) 0%, rgba(15, 17, 23, 0.96) 100%)',
+                border: '1px solid rgba(232, 154, 60, 0.22)',
+                boxShadow: '0 28px 70px rgba(0, 0, 0, 0.6)',
+              }}
             >
-              {l.badge}
-            </span>
-          ))}
-        </motion.div>
+              <div className="d-flex align-items-center justify-content-between mb-3">
+                <span className="small fw-bold text-uppercase d-flex align-items-center gap-1.5" style={{ color: '#E89A3C', letterSpacing: '0.1em', fontSize: '0.72rem' }}>
+                  <Layers size={14} /> Interactive Layer Inspector
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setExploded((v) => !v)}
+                  className="btn btn-sm rounded-pill px-3 fw-semibold"
+                  style={{
+                    background: exploded ? '#E89A3C' : 'rgba(255,255,255,0.08)',
+                    color: exploded ? '#0B0D12' : '#FAF8F3',
+                    border: '1px solid rgba(232, 154, 60, 0.35)',
+                    fontSize: '0.74rem',
+                  }}
+                >
+                  {exploded ? 'Stack Together' : 'Explode Layers'}
+                </button>
+              </div>
 
-        {/* Scroll Cue */}
-        <div className="absolute bottom-5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F5EFE6]/50">
-          <ArrowDown size={14} className="animate-bounce text-[#E89A3C]" />
-          Scroll to Explode Layers
+              {/* Layered Burger Visual */}
+              <div
+                className="d-flex flex-column align-items-center justify-content-center py-4 position-relative"
+                style={{ minHeight: exploded ? 360 : 270, transition: 'min-height 300ms ease' }}
+              >
+                {BURGER_LAYERS.map((layer, idx) => {
+                  const LayerSvg = layer.Component;
+                  const isActive = activeLayer.id === layer.id;
+                  const offset = exploded ? (idx - 3.5) * 20 : -idx * 4;
+                  return (
+                    <motion.div
+                      key={layer.id}
+                      onClick={() => setActiveLayer(layer)}
+                      animate={{
+                        y: offset,
+                        scale: isActive ? 1.05 : 1,
+                      }}
+                      transition={{ type: 'spring', stiffness: 220, damping: 22 }}
+                      style={{
+                        width: 240,
+                        maxWidth: '75%',
+                        zIndex: BURGER_LAYERS.length - idx,
+                        cursor: 'pointer',
+                        marginTop: idx === 0 ? 0 : -28,
+                        filter: isActive
+                          ? 'drop-shadow(0 0 18px rgba(232, 154, 60, 0.55))'
+                          : 'drop-shadow(0 12px 18px rgba(0, 0, 0, 0.55))',
+                      }}
+                    >
+                      <LayerSvg />
+                    </motion.div>
+                  );
+                })}
+              </div>
+
+              {/* Active Layer Callout */}
+              <div
+                className="p-3 rounded-3 mt-2 d-flex align-items-center justify-content-between gap-3"
+                style={{
+                  background: 'rgba(232, 154, 60, 0.1)',
+                  border: '1px solid rgba(232, 154, 60, 0.25)',
+                }}
+              >
+                <div>
+                  <div className="fw-bold small" style={{ color: '#FAF8F3' }}>{activeLayer.name}</div>
+                  <div className="small" style={{ color: 'rgba(250, 248, 243, 0.68)', fontSize: '0.78rem' }}>
+                    {activeLayer.detail}
+                  </div>
+                </div>
+                <span className="badge rounded-pill font-mono" style={{ background: '#E89A3C', color: '#0B0D12' }}>
+                  Click any layer
+                </span>
+              </div>
+            </motion.div>
+          </div>
         </div>
       </div>
     </section>

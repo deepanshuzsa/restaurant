@@ -46,7 +46,7 @@ export default function StatusBadge({ status, label }) {
   return (
     <span className={`erp-badge ${cls} text-capitalize`}>
       <span
-        className="rounded-circle"
+        className="rounded-circle flex-shrink-0"
         style={{ width: 6, height: 6, backgroundColor: 'currentColor' }}
       />
       {text}

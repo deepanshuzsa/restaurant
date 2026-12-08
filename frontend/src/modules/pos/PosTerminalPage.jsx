@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  CheckCircle2,
+  ArrowLeft,
+  Clock,
   CreditCard,
   History,
   LogOut,
@@ -11,6 +12,7 @@ import {
   Printer,
   Search,
   ShoppingCart,
+  Sparkles,
   Sun,
   Trash2,
   UserPlus,
@@ -22,9 +24,10 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { useToast } from '../../contexts/ToastContext';
 import { formatCurrency, formatDateTime, getApiError } from '../../utils/format';
 import Modal from '../../components/common/Modal';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
 
 export default function PosTerminalPage() {
-  const { user, settings, logout } = useAuth();
+  const { user, settings, logout, roleSlug } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { addToast } = useToast();
   const navigate = useNavigate();
@@ -37,7 +40,9 @@ export default function PosTerminalPage() {
   const [customers, setCustomers] = useState([]);
 
   const [activeCat, setActiveCat] = useState('all');
+  const [dietFilter, setDietFilter] = useState('all');
   const [search, setSearch] = useState('');
+  const [confirmClear, setConfirmClear] = useState(false);
 
   // Cart & Order state
   const [orderType, setOrderType] = useState('dine_in');
@@ -92,10 +97,11 @@ export default function PosTerminalPage() {
   const filteredItems = useMemo(() => {
     return menuItems.filter((item) => {
       if (activeCat !== 'all' && item.food_category_id !== activeCat) return false;
+      if (dietFilter !== 'all' && item.dietary_type !== dietFilter) return false;
       if (search.trim() && !item.name.toLowerCase().includes(search.toLowerCase())) return false;
       return true;
     });
-  }, [menuItems, activeCat, search]);
+  }, [menuItems, activeCat, dietFilter, search]);
 
   const handleItemClick = (item) => {
     if (!item.is_available) {
@@ -168,11 +174,14 @@ export default function PosTerminalPage() {
 
   const clearCart = () => {
     if (cart.length === 0) return;
-    if (window.confirm('Clear all items from the current order cart?')) {
-      setCart([]);
-      setDiscountType('none');
-      setDiscountValue(0);
-    }
+    setConfirmClear(true);
+  };
+
+  const confirmClearCart = () => {
+    setCart([]);
+    setDiscountType('none');
+    setDiscountValue(0);
+    setConfirmClear(false);
   };
 
   const submitOrder = async () => {
@@ -247,59 +256,116 @@ export default function PosTerminalPage() {
     }
   };
 
+  const totalQty = cart.reduce((acc, c) => acc + c.quantity, 0);
+
   return (
     <div className="panel-pos min-vh-100 d-flex flex-column" style={{ background: 'var(--bg-app)', color: 'var(--text-primary)' }}>
       {/* Dedicated POS Top Bar */}
-      <header className="erp-topbar px-3">
+      <header
+        className="px-3 px-md-4 py-2.5 d-flex align-items-center justify-content-between gap-2 border-bottom sticky-top"
+        style={{
+          background: 'linear-gradient(90deg, #18181B 0%, #2C121B 60%, #18181B 100%)',
+          borderColor: 'rgba(231, 201, 139, 0.16)',
+          color: '#FAF8F3',
+          zIndex: 1020,
+        }}
+      >
         <div className="d-flex align-items-center gap-3">
-          <div className="d-flex align-items-center gap-2">
-            <div className="rounded-3 d-flex align-items-center justify-content-center" style={{ width: 36, height: 36, background: '#E98A36', color: '#fff' }}>
-              <UtensilsCrossed size={18} />
+          <div className="d-flex align-items-center gap-2.5">
+            <div
+              className="rounded-3 d-flex align-items-center justify-content-center shadow-sm"
+              style={{ width: 40, height: 40, background: 'linear-gradient(135deg, #EA580C 0%, #881337 100%)', color: '#FAF8F3' }}
+            >
+              <UtensilsCrossed size={19} />
             </div>
             <div>
-              <div className="fw-bold font-display lh-1">{settings?.restaurant_name || 'Aurelia Bistro'}</div>
-              <span className="small text-muted" style={{ fontSize: '0.72rem' }}>POS Terminal • {user?.name}</span>
+              <div className="fw-bold font-display lh-1" style={{ fontSize: '1.02rem' }}>
+                {settings?.restaurant_name || 'Aurelia Bistro'}
+              </div>
+              <div className="d-flex align-items-center gap-1 mt-0.5" style={{ fontSize: '0.72rem', color: '#E7C98B' }}>
+                <Sparkles size={11} /> POS Terminal • {user?.name}
+              </div>
             </div>
           </div>
-          <Link to="/pos/orders" className="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1">
-            <History size={15} /> Order History
+          {['super_admin', 'restaurant_manager'].includes(roleSlug) && (
+            <Link
+              to={roleSlug === 'super_admin' ? '/admin/dashboard' : '/manager/dashboard'}
+              className="btn btn-sm d-none d-md-inline-flex align-items-center gap-1.5 text-light"
+              style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.14)' }}
+            >
+              <ArrowLeft size={14} /> Dashboard
+            </Link>
+          )}
+          <Link
+            to="/pos/orders"
+            className="btn btn-sm d-flex align-items-center gap-1.5 text-light"
+            style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.14)' }}
+          >
+            <History size={14} /> Order History
           </Link>
         </div>
 
         <div className="d-flex align-items-center gap-2">
-          <button type="button" className="btn btn-sm btn-outline-secondary" onClick={toggleTheme}>
+          <button
+            type="button"
+            className="btn btn-sm text-light"
+            style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.14)' }}
+            onClick={toggleTheme}
+            title="Toggle Theme"
+          >
             {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
           </button>
-          <button type="button" className="btn btn-sm btn-outline-danger d-flex align-items-center gap-1" onClick={() => { logout(); navigate('/login'); }}>
-            <LogOut size={15} /> Sign Out
+          <button
+            type="button"
+            className="btn btn-sm d-flex align-items-center gap-1.5"
+            style={{ background: 'rgba(220, 69, 69, 0.2)', border: '1px solid rgba(220, 69, 69, 0.35)', color: '#FCA5A5' }}
+            onClick={() => { logout(); navigate('/login'); }}
+          >
+            <LogOut size={14} /> <span className="d-none d-sm-inline">Sign Out</span>
           </button>
         </div>
       </header>
 
       {/* Split Workspace */}
-      <div className="container-fluid flex-grow-1 p-3">
+      <div className="container-fluid flex-grow-1 p-3 p-md-4">
         <div className="row g-3 h-100">
-          {/* LEFT: Menu & Categories */}
+          {/* LEFT: Search, Categories & Food Product Cards */}
           <div className="col-lg-7 col-xl-8 d-flex flex-column">
             <div className="erp-card p-3 mb-3">
               <div className="row g-2 align-items-center">
-                <div className="col-md-5">
+                <div className="col-md-4">
                   <div className="position-relative">
-                    <Search size={16} className="position-absolute top-50 translate-middle-y text-muted" style={{ left: 12 }} />
+                    <Search size={16} className="position-absolute top-50 translate-middle-y" style={{ left: 13, color: 'var(--text-muted)' }} />
                     <input
                       ref={searchRef}
                       type="text"
                       className="form-control ps-5"
-                      placeholder="Search menu items... (Press /)"
+                      placeholder="Search menu... (Press /)"
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                     />
                   </div>
                 </div>
-                <div className="col-md-7 d-flex gap-2 overflow-auto pb-1">
+                <div className="col-md-8 d-flex align-items-center gap-2 flex-wrap">
+                  <div className="d-flex gap-1 border-end pe-2 flex-shrink-0" style={{ borderColor: 'var(--border-color)' }}>
+                    {[
+                      ['all', 'All'],
+                      ['veg', 'Veg'],
+                      ['non_veg', 'Non-Veg'],
+                    ].map(([dVal, dLabel]) => (
+                      <button
+                        key={dVal}
+                        type="button"
+                        className={`erp-filter-pill ${dietFilter === dVal ? 'active' : ''}`}
+                        onClick={() => setDietFilter(dVal)}
+                      >
+                        {dLabel}
+                      </button>
+                    ))}
+                  </div>
                   <button
                     type="button"
-                    className={`btn btn-sm flex-shrink-0 fw-semibold px-3 ${activeCat === 'all' ? 'btn-erp-primary' : 'btn-outline-secondary'}`}
+                    className={`btn btn-sm flex-shrink-0 fw-semibold px-3 py-2 rounded-pill ${activeCat === 'all' ? 'btn-erp-primary' : 'btn-erp-ghost'}`}
                     onClick={() => setActiveCat('all')}
                   >
                     All Items
@@ -308,7 +374,7 @@ export default function PosTerminalPage() {
                     <button
                       key={c.id}
                       type="button"
-                      className={`btn btn-sm flex-shrink-0 fw-semibold px-3 ${activeCat === c.id ? 'btn-erp-primary' : 'btn-outline-secondary'}`}
+                      className={`btn btn-sm flex-shrink-0 fw-semibold px-3 py-2 rounded-pill ${activeCat === c.id ? 'btn-erp-primary' : 'btn-erp-ghost'}`}
                       onClick={() => setActiveCat(c.id)}
                     >
                       {c.name}
@@ -318,38 +384,63 @@ export default function PosTerminalPage() {
               </div>
             </div>
 
-            <div className="row g-3 overflow-auto" style={{ maxHeight: 'calc(100vh - 190px)' }}>
+            <div className="row g-3">
               {filteredItems.map((item) => (
                 <div key={item.id} className="col-6 col-sm-4 col-xl-3">
                   <button
                     type="button"
+                    disabled={!item.is_available}
                     onClick={() => handleItemClick(item)}
-                    className={`erp-card erp-card-hover w-100 text-start p-3 h-100 d-flex flex-column justify-content-between border ${!item.is_available ? 'opacity-50' : ''}`}
+                    className="erp-pos-tile w-100 text-start p-0 h-100 d-flex flex-column justify-content-between overflow-hidden"
                     style={{ color: 'var(--text-primary)' }}
                   >
-                    <div>
-                      <div className="d-flex justify-content-between align-items-center mb-2">
-                        <span
-                          className="rounded-circle d-inline-block"
-                          style={{
-                            width: 10,
-                            height: 10,
-                            backgroundColor: item.dietary_type === 'non_veg' ? '#DC4545' : '#16A36A',
-                          }}
-                          title={item.dietary_type}
-                        />
-                        <span className="small text-muted">{item.prep_time_minutes}m</span>
-                      </div>
-                      <div className="fw-bold mb-1" style={{ fontSize: '0.94rem' }}>{item.name}</div>
-                      <div className="small text-muted text-truncate">{item.category?.name}</div>
-                    </div>
-                    <div className="d-flex justify-content-between align-items-center mt-3 pt-2 border-top" style={{ borderColor: 'var(--border-subtle)' }}>
-                      <span className="fw-bold fs-6" style={{ color: '#E98A36' }}>{formatCurrency(item.price, sym)}</span>
-                      {!item.is_available ? (
-                        <span className="badge bg-danger">Sold Out</span>
+                    <div className="position-relative w-100" style={{ height: 108, backgroundColor: 'var(--bg-surface-alt)' }}>
+                      {item.image ? (
+                        <img src={item.image} alt={item.name} className="w-100 h-100 object-fit-cover" />
                       ) : (
-                        <span className="badge rounded-pill" style={{ background: 'var(--panel-accent-soft)', color: '#E98A36' }}>+ Add</span>
+                        <div
+                          className="w-100 h-100 d-flex flex-column align-items-center justify-content-center"
+                          style={{
+                            background: 'linear-gradient(135deg, rgba(234, 88, 12, 0.14) 0%, rgba(136, 19, 55, 0.12) 100%)',
+                            color: '#EA580C',
+                          }}
+                        >
+                          <UtensilsCrossed size={24} className="mb-1 opacity-75" />
+                          <span className="fw-bold font-display text-uppercase" style={{ fontSize: '0.68rem', letterSpacing: '0.08em', opacity: 0.85 }}>
+                            {item.category?.name || 'Kitchen Item'}
+                          </span>
+                        </div>
                       )}
+                      <span
+                        className="position-absolute top-0 start-0 m-2 rounded-circle border border-white"
+                        style={{
+                          width: 11,
+                          height: 11,
+                          backgroundColor: item.dietary_type === 'non_veg' ? '#DC4545' : '#16A36A',
+                        }}
+                        title={item.dietary_type}
+                      />
+                      <span
+                        className="position-absolute bottom-0 end-0 m-2 px-2 py-0.5 rounded-pill small d-inline-flex align-items-center gap-1"
+                        style={{ background: 'rgba(17, 24, 39, 0.78)', color: '#FAF8F3', fontSize: '0.68rem' }}
+                      >
+                        <Clock size={10} /> {item.prep_time_minutes || 15}m
+                      </span>
+                    </div>
+
+                    <div className="p-2.5 d-flex flex-column flex-grow-1 justify-content-between w-100">
+                      <div>
+                        <div className="fw-bold mb-0.5" style={{ fontSize: '0.9rem', lineHeight: 1.25 }}>{item.name}</div>
+                        <div className="text-truncate" style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>{item.category?.name}</div>
+                      </div>
+                      <div className="d-flex justify-content-between align-items-center mt-2 pt-2 border-top" style={{ borderColor: 'var(--border-subtle)' }}>
+                        <span className="fw-bold font-mono" style={{ color: '#EA580C', fontSize: '0.95rem' }}>{formatCurrency(item.price, sym)}</span>
+                        {!item.is_available ? (
+                          <span className="erp-badge badge-danger" style={{ fontSize: '0.65rem' }}>Sold Out</span>
+                        ) : (
+                          <span className="erp-badge" style={{ background: 'var(--panel-accent-soft)', color: '#EA580C', fontSize: '0.7rem' }}>+ Add</span>
+                        )}
+                      </div>
                     </div>
                   </button>
                 </div>
@@ -357,11 +448,19 @@ export default function PosTerminalPage() {
             </div>
           </div>
 
-          {/* RIGHT: Cart & Billing Dock */}
+          {/* RIGHT: Premium Order Cart & Billing Dock */}
           <div className="col-lg-5 col-xl-4">
-            <div className="erp-card p-3 d-flex flex-column h-100" style={{ minHeight: 'calc(100vh - 105px)' }}>
-              {/* Order Type Tabs */}
-              <div className="btn-group w-100 mb-3">
+            <div className="erp-card-elevated p-3 p-md-4 d-flex flex-column h-100" style={{ minHeight: 'calc(100vh - 115px)', backgroundColor: 'var(--bg-surface)' }}>
+              <div className="d-flex align-items-center justify-content-between mb-3">
+                <div className="d-flex align-items-center gap-2">
+                  <ShoppingCart size={18} style={{ color: '#EA580C' }} />
+                  <h6 className="fw-bold font-display mb-0">Current Order</h6>
+                </div>
+                <span className="erp-badge badge-gold">{totalQty} items</span>
+              </div>
+
+              {/* Order Type Pills */}
+              <div className="d-flex gap-2 mb-3">
                 {[
                   ['dine_in', 'Dine-In'],
                   ['takeaway', 'Takeaway'],
@@ -370,7 +469,7 @@ export default function PosTerminalPage() {
                   <button
                     key={val}
                     type="button"
-                    className={`btn btn-sm fw-semibold ${orderType === val ? 'btn-erp-primary' : 'btn-outline-secondary'}`}
+                    className={`btn btn-sm fw-semibold flex-grow-1 py-2 ${orderType === val ? 'btn-erp-primary' : 'btn-erp-ghost'}`}
                     onClick={() => setOrderType(val)}
                   >
                     {label}
@@ -409,28 +508,28 @@ export default function PosTerminalPage() {
                         <option key={c.id} value={c.id}>{c.name} ({c.phone})</option>
                       ))}
                     </select>
-                    <button type="button" className="btn btn-outline-secondary" onClick={() => setCustModal(true)} title="Quick Add Customer">
+                    <button type="button" className="btn btn-erp-ghost" onClick={() => setCustModal(true)} title="Quick Add Customer">
                       <UserPlus size={14} />
                     </button>
                   </div>
                 </div>
                 {orderType === 'delivery' && (
                   <div className="col-12">
-                    <input className="form-control form-control-sm" placeholder="Delivery Address (Phase 2 ready)" value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)} />
+                    <input className="form-control form-control-sm" placeholder="Delivery Address" value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)} />
                   </div>
                 )}
               </div>
 
               {/* Cart Items */}
-              <div className="flex-grow-1 overflow-auto border-top border-bottom py-2 mb-3" style={{ borderColor: 'var(--border-color)', maxHeight: 280 }}>
+              <div className="flex-grow-1 overflow-auto border-top border-bottom py-2 mb-3" style={{ borderColor: 'var(--border-color)', maxHeight: 270 }}>
                 {cart.length === 0 ? (
                   <div className="text-center py-5 text-muted small">
-                    <ShoppingCart size={28} className="mb-2 opacity-50" />
+                    <ShoppingCart size={32} className="mb-2 opacity-50" />
                     <div>Tap food items on the left to build order</div>
                   </div>
                 ) : (
                   cart.map((c) => (
-                    <div key={c.key} className="d-flex justify-content-between align-items-center py-2 border-bottom" style={{ borderColor: 'var(--border-subtle)' }}>
+                    <div key={c.key} className="d-flex justify-content-between align-items-center py-2.5 border-bottom" style={{ borderColor: 'var(--border-subtle)' }}>
                       <div className="me-2" style={{ minWidth: 0 }}>
                         <div className="fw-semibold small text-truncate">
                           {c.name} {c.variation_name ? `(${c.variation_name})` : ''}
@@ -439,19 +538,21 @@ export default function PosTerminalPage() {
                           <div className="text-muted" style={{ fontSize: '0.72rem' }}>+ {c.addons.map((a) => a.name).join(', ')}</div>
                         )}
                         {c.notes && <div className="text-warning" style={{ fontSize: '0.72rem' }}>Note: {c.notes}</div>}
-                        <div className="small fw-medium">{formatCurrency((c.unit_price + c.addons_total) * c.quantity, sym)}</div>
+                        <div className="small fw-bold font-mono mt-0.5" style={{ color: '#EA580C' }}>
+                          {formatCurrency((c.unit_price + c.addons_total) * c.quantity, sym)}
+                        </div>
                       </div>
                       <div className="d-flex align-items-center gap-1 flex-shrink-0">
-                        <button type="button" className="btn btn-sm btn-outline-secondary p-1" onClick={() => updateQty(c.key, -1)}><Minus size={13} /></button>
-                        <span className="px-2 fw-bold small">{c.quantity}</span>
-                        <button type="button" className="btn btn-sm btn-outline-secondary p-1" onClick={() => updateQty(c.key, 1)}><Plus size={13} /></button>
+                        <button type="button" className="btn btn-sm btn-erp-ghost px-2 py-1" onClick={() => updateQty(c.key, -1)}><Minus size={14} /></button>
+                        <span className="px-2 fw-bold font-mono small">{c.quantity}</span>
+                        <button type="button" className="btn btn-sm btn-erp-ghost px-2 py-1" onClick={() => updateQty(c.key, 1)}><Plus size={14} /></button>
                       </div>
                     </div>
                   ))
                 )}
               </div>
 
-              {/* Totals & Discount */}
+              {/* Discount */}
               <div className="row g-2 mb-2 align-items-center">
                 <div className="col-6">
                   <select className="form-select form-select-sm" value={discountType} onChange={(e) => setDiscountType(e.target.value)}>
@@ -472,18 +573,30 @@ export default function PosTerminalPage() {
                 </div>
               </div>
 
-              <div className="small mb-3">
-                <div className="d-flex justify-content-between"><span>Subtotal</span><span>{formatCurrency(subtotal, sym)}</span></div>
-                {discountAmount > 0 && <div className="d-flex justify-content-between text-success"><span>Discount</span><span>-{formatCurrency(discountAmount, sym)}</span></div>}
-                <div className="d-flex justify-content-between"><span>{settings?.tax_name || 'Tax'} ({taxRate}%)</span><span>{formatCurrency(taxAmount, sym)}</span></div>
-                <div className="d-flex justify-content-between fs-5 fw-bold mt-1 pt-1 border-top">
-                  <span>Grand Total</span>
-                  <span style={{ color: '#E98A36' }}>{formatCurrency(grandTotal, sym)}</span>
+              {/* Billing Summary */}
+              <div className="p-2.5 rounded-3 mb-3 small" style={{ backgroundColor: 'var(--bg-surface-alt)' }}>
+                <div className="d-flex justify-content-between mb-1">
+                  <span style={{ color: 'var(--text-secondary)' }}>Subtotal</span>
+                  <span className="font-mono fw-medium">{formatCurrency(subtotal, sym)}</span>
+                </div>
+                {discountAmount > 0 && (
+                  <div className="d-flex justify-content-between text-success mb-1">
+                    <span>Discount</span>
+                    <span className="font-mono">-{formatCurrency(discountAmount, sym)}</span>
+                  </div>
+                )}
+                <div className="d-flex justify-content-between mb-1">
+                  <span style={{ color: 'var(--text-secondary)' }}>{settings?.tax_name || 'Tax'} ({taxRate}%)</span>
+                  <span className="font-mono fw-medium">{formatCurrency(taxAmount, sym)}</span>
+                </div>
+                <div className="d-flex justify-content-between fs-5 fw-bold mt-2 pt-2 border-top" style={{ borderColor: 'var(--border-color)' }}>
+                  <span className="font-display">Grand Total</span>
+                  <span className="font-mono" style={{ color: '#EA580C' }}>{formatCurrency(grandTotal, sym)}</span>
                 </div>
               </div>
 
               {/* Payment Controls */}
-              <div className="p-2 rounded-3 border mb-3" style={{ borderColor: 'var(--border-color)' }}>
+              <div className="p-2.5 rounded-3 border mb-3" style={{ borderColor: 'var(--border-color)' }}>
                 <div className="d-flex justify-content-between align-items-center mb-2">
                   <span className="small fw-semibold">Payment Method</span>
                   <div className="form-check form-switch mb-0">
@@ -493,12 +606,12 @@ export default function PosTerminalPage() {
                 </div>
                 {payNow && (
                   <>
-                    <div className="btn-group w-100 mb-2">
+                    <div className="d-flex gap-1.5 mb-2">
                       {['cash', 'upi', 'card', 'other'].map((m) => (
                         <button
                           key={m}
                           type="button"
-                          className={`btn btn-sm text-uppercase fw-semibold ${paymentMethod === m ? 'btn-dark' : 'btn-outline-secondary'}`}
+                          className={`btn btn-sm text-uppercase fw-semibold flex-grow-1 ${paymentMethod === m ? 'btn-erp-primary' : 'btn-erp-ghost'}`}
                           onClick={() => setPaymentMethod(m)}
                         >
                           {m}
@@ -507,24 +620,46 @@ export default function PosTerminalPage() {
                     </div>
                     <div className="row g-2">
                       <div className="col-6">
-                        <input type="number" step="0.01" className="form-control form-control-sm" placeholder={`Amount (${grandTotal})`} value={paidInput} onChange={(e) => setPaidInput(e.target.value)} />
+                        <input type="number" step="0.01" className="form-control form-control-sm font-mono" placeholder={`Amount (${grandTotal})`} value={paidInput} onChange={(e) => setPaidInput(e.target.value)} />
                       </div>
                       <div className="col-6">
                         <input className="form-control form-control-sm" placeholder="Ref / UPI ID (opt)" value={txRef} onChange={(e) => setTxRef(e.target.value)} />
                       </div>
                     </div>
+                    {paymentMethod === 'cash' && grandTotal > 0 && (
+                      <div className="d-flex align-items-center justify-content-between gap-1 mt-2 flex-wrap">
+                        <div className="d-flex gap-1">
+                          {[grandTotal, Math.ceil(grandTotal / 100) * 100, Math.ceil(grandTotal / 500) * 500].filter((v, i, a) => v > 0 && a.indexOf(v) === i).map((amt) => (
+                            <button
+                              key={amt}
+                              type="button"
+                              className="erp-filter-pill py-0.5 px-2 font-mono"
+                              style={{ fontSize: '0.72rem' }}
+                              onClick={() => setPaidInput(String(amt))}
+                            >
+                              {amt === grandTotal ? 'Exact' : `${sym}${amt}`}
+                            </button>
+                          ))}
+                        </div>
+                        {Number(paidInput || 0) > grandTotal && (
+                          <span className="small fw-bold font-mono text-success">
+                            Change: {formatCurrency(Number(paidInput) - grandTotal, sym)}
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </>
                 )}
               </div>
 
               <div className="d-flex gap-2">
-                <button type="button" className="btn btn-outline-danger" onClick={clearCart} title="Clear Cart">
+                <button type="button" className="btn btn-outline-danger px-3" onClick={clearCart} title="Clear Cart">
                   <Trash2 size={18} />
                 </button>
                 <button
                   type="button"
                   disabled={submitting || cart.length === 0}
-                  className="btn btn-erp-primary flex-grow-1 py-2 fw-bold d-flex align-items-center justify-content-center gap-2"
+                  className="btn btn-erp-primary flex-grow-1 py-2.5 fw-bold d-flex align-items-center justify-content-center gap-2"
                   onClick={submitOrder}
                 >
                   <CreditCard size={18} />
@@ -548,7 +683,7 @@ export default function PosTerminalPage() {
                     <button
                       key={v.id}
                       type="button"
-                      className={`btn btn-sm ${selVar?.id === v.id ? 'btn-erp-primary' : 'btn-outline-secondary'}`}
+                      className={`btn btn-sm ${selVar?.id === v.id ? 'btn-erp-primary' : 'btn-erp-ghost'}`}
                       onClick={() => setSelVar(v)}
                     >
                       {v.name} — {formatCurrency(v.price, sym)}
@@ -561,7 +696,7 @@ export default function PosTerminalPage() {
               <div className="mb-3">
                 <div className="small fw-bold mb-2">Add-ons</div>
                 {configItem.addons.map((a) => (
-                  <label key={a.id} className="d-flex justify-content-between py-1 small">
+                  <label key={a.id} className="d-flex justify-content-between py-1.5 small border-bottom" style={{ borderColor: 'var(--border-subtle)', cursor: 'pointer' }}>
                     <span>
                       <input
                         type="checkbox"
@@ -575,7 +710,7 @@ export default function PosTerminalPage() {
                       />
                       {a.name}
                     </span>
-                    <span className="fw-semibold">+{formatCurrency(a.price, sym)}</span>
+                    <span className="fw-semibold font-mono">+{formatCurrency(a.price, sym)}</span>
                   </label>
                 ))}
               </div>
@@ -640,7 +775,7 @@ export default function PosTerminalPage() {
               </div>
             </div>
             <div className="d-flex justify-content-end gap-2 mt-3">
-              <button type="button" className="btn btn-outline-secondary" onClick={() => setReceiptOrder(null)}>Close</button>
+              <button type="button" className="btn btn-erp-ghost" onClick={() => setReceiptOrder(null)}>Close</button>
               <button type="button" className="btn btn-erp-primary d-flex align-items-center gap-2" onClick={() => window.print()}>
                 <Printer size={16} /> Print Receipt
               </button>
@@ -648,6 +783,16 @@ export default function PosTerminalPage() {
           </div>
         )}
       </Modal>
+
+      <ConfirmDialog
+        open={confirmClear}
+        onClose={() => setConfirmClear(false)}
+        onConfirm={confirmClearCart}
+        title="Clear Order Cart"
+        message={`Remove all ${totalQty} item(s) from the current order?`}
+        confirmLabel="Clear Cart"
+        variant="warning"
+      />
     </div>
   );
 }

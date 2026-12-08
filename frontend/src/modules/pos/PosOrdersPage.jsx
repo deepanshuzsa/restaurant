@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CreditCard, Printer } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Clock, CreditCard, Moon, Printer, Receipt, Sun } from 'lucide-react';
 import api from '../../api/client';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTheme } from '../../contexts/ThemeContext';
 import { useToast } from '../../contexts/ToastContext';
 import { formatCurrency, formatDateTime, getApiError } from '../../utils/format';
 import DataTable from '../../components/common/DataTable';
+import StatCard from '../../components/common/StatCard';
 import StatusBadge from '../../components/common/StatusBadge';
 import Modal from '../../components/common/Modal';
 
 export default function PosOrdersPage() {
   const { settings } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const { addToast } = useToast();
   const sym = settings?.currency_symbol || '₹';
 
@@ -49,10 +52,10 @@ export default function PosOrdersPage() {
 
   const columns = [
     { header: 'Order #', accessor: 'order_number', render: (r) => <span className="font-mono fw-semibold">{r.order_number}</span> },
-    { header: 'Invoice #', accessor: 'invoice_number', render: (r) => <span className="font-mono small">{r.invoice_number}</span> },
-    { header: 'Customer', accessor: 'customer_name' },
-    { header: 'Total', render: (r) => <span className="fw-bold">{formatCurrency(r.grand_total, sym)}</span> },
-    { header: 'Paid', render: (r) => formatCurrency(r.paid_amount, sym) },
+    { header: 'Invoice #', accessor: 'invoice_number', render: (r) => <span className="font-mono small text-muted">{r.invoice_number}</span> },
+    { header: 'Customer', accessor: 'customer_name', render: (r) => <span className="fw-medium">{r.customer_name}</span> },
+    { header: 'Total', render: (r) => <span className="fw-bold font-mono">{formatCurrency(r.grand_total, sym)}</span> },
+    { header: 'Paid', render: (r) => <span className="font-mono">{formatCurrency(r.paid_amount, sym)}</span> },
     { header: 'Order Status', render: (r) => <StatusBadge status={r.status} /> },
     { header: 'Payment', render: (r) => <StatusBadge status={r.payment_status} /> },
     { header: 'Time', render: (r) => <span className="small text-muted">{formatDateTime(r.created_at)}</span> },
@@ -60,13 +63,13 @@ export default function PosOrdersPage() {
       header: 'Actions',
       render: (r) => (
         <div className="d-flex gap-1">
-          <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setReceipt(r)} title="Reprint Receipt">
+          <button type="button" className="btn btn-sm btn-erp-ghost px-2" onClick={() => setReceipt(r)} title="Reprint Receipt">
             <Printer size={14} />
           </button>
           {r.payment_status !== 'paid' && r.status !== 'cancelled' && (
             <button
               type="button"
-              className="btn btn-sm btn-outline-success"
+              className="btn btn-sm btn-outline-success px-2"
               onClick={() => {
                 const due = Math.max(0, Number(r.grand_total) - Number(r.paid_amount));
                 setPayOrder(r);
@@ -83,18 +86,37 @@ export default function PosOrdersPage() {
   ];
 
   return (
-    <div className="panel-pos min-vh-100 p-4" style={{ background: 'var(--bg-app)', color: 'var(--text-primary)' }}>
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <div>
-          <Link to="/pos/terminal" className="btn btn-sm btn-outline-secondary mb-2 d-inline-flex align-items-center gap-1">
-            <ArrowLeft size={14} /> Back to POS Terminal
-          </Link>
-          <h3 className="fw-bold font-display mb-0">POS Order History & Receipts</h3>
+    <div className="panel-pos min-vh-100 p-3 p-md-4" style={{ background: 'var(--bg-app)', color: 'var(--text-primary)' }}>
+      <div className="container-fluid" style={{ maxWidth: 1440 }}>
+        <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+          <div>
+            <Link to="/pos/terminal" className="btn btn-sm btn-erp-ghost mb-2 d-inline-flex align-items-center gap-1.5">
+              <ArrowLeft size={14} /> Back to POS Terminal
+            </Link>
+            <h3 className="fw-bold font-display mb-0">POS Order History &amp; Receipts</h3>
+          </div>
+          <div className="d-flex align-items-center gap-2">
+            <input type="date" className="form-control form-control-sm" style={{ width: 175 }} value={dateFilter} onChange={(e) => setDateFilter(e.target.value)} />
+            <button type="button" className="icon-btn" onClick={toggleTheme} title="Toggle Theme">
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
+          </div>
         </div>
-        <input type="date" className="form-control form-control-sm" style={{ width: 170 }} value={dateFilter} onChange={(e) => setDateFilter(e.target.value)} />
-      </div>
 
-      <DataTable columns={columns} data={orders} loading={loading} searchPlaceholder="Search order #, invoice #, or customer..." />
+        <div className="row g-3 mb-4">
+          <div className="col-6 col-md-4">
+            <StatCard variant="compact" loading={loading} title="Orders Loaded" value={orders.length} icon={Receipt} subtitle="Filtered shift history" />
+          </div>
+          <div className="col-6 col-md-4">
+            <StatCard variant="compact" loading={loading} title="Paid Orders" value={orders.filter((o) => o.payment_status === 'paid').length} icon={CheckCircle2} accentColor="#16A36A" subtitle="Settled bills" />
+          </div>
+          <div className="col-12 col-md-4">
+            <StatCard variant="compact" loading={loading} title="Unpaid / Partial" value={orders.filter((o) => o.payment_status !== 'paid' && o.status !== 'cancelled').length} icon={Clock} accentColor="#EA580C" subtitle="Awaiting collection" />
+          </div>
+        </div>
+
+        <DataTable columns={columns} data={orders} loading={loading} searchPlaceholder="Search order #, invoice #, or customer..." />
+      </div>
 
       <Modal open={Boolean(payOrder)} onClose={() => setPayOrder(null)} title={`Collect Payment • ${payOrder?.order_number}`}>
         <form onSubmit={recordPayment}>

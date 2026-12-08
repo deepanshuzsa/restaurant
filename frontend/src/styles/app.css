@@ -9,27 +9,51 @@ body {
   color: var(--text-primary);
   transition: background-color var(--transition-med), color var(--transition-med);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3, h4, h5, h6, .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 .font-mono {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Layout Shell */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(124, 132, 148, 0.28);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(124, 132, 148, 0.45);
+}
+
+/* =========================================================
+   LAYOUT SHELL
+   ========================================================= */
 .erp-shell {
   display: flex;
   min-height: 100vh;
 }
 
 .erp-sidebar {
-  width: 264px;
+  width: 272px;
   background: var(--bg-sidebar);
-  color: #F8F5EF;
+  color: #FAF8F3;
   border-right: 1px solid rgba(255, 255, 255, 0.07);
   display: flex;
   flex-direction: column;
@@ -39,15 +63,16 @@ h1, h2, h3, h4, h5, h6, .font-display {
   left: 0;
   z-index: 1040;
   transition: transform var(--transition-med), width var(--transition-med);
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.14);
 }
 
 .erp-sidebar.collapsed {
-  width: 78px;
+  width: 80px;
 }
 
 .erp-main {
   flex: 1;
-  margin-left: 264px;
+  margin-left: 272px;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -55,13 +80,14 @@ h1, h2, h3, h4, h5, h6, .font-display {
 }
 
 .erp-sidebar.collapsed + .erp-main {
-  margin-left: 78px;
+  margin-left: 80px;
 }
 
 .erp-topbar {
-  height: 68px;
+  height: 70px;
   background: var(--bg-topbar);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border-color);
   position: sticky;
   top: 0;
@@ -69,44 +95,72 @@ h1, h2, h3, h4, h5, h6, .font-display {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 1.5rem;
+  padding: 0 1.75rem;
+  gap: 1rem;
 }
 
 .erp-content {
-  padding: 1.5rem;
+  padding: 1.75rem;
   flex: 1;
-  animation: fadeSlideUp 280ms var(--transition-fast) both;
+  max-width: 1640px;
+  width: 100%;
+  margin: 0 auto;
+  animation: fadeSlideUp 260ms var(--transition-fast) both;
 }
 
-/* Sidebar Navigation */
+/* =========================================================
+   SIDEBAR NAVIGATION
+   ========================================================= */
+.erp-nav-group-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(250, 248, 243, 0.38);
+  padding: 0.9rem 1.25rem 0.35rem;
+}
+
 .erp-nav-link {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.65rem 0.9rem;
-  margin: 0.15rem 0.75rem;
+  gap: 0.72rem;
+  padding: 0.54rem 0.9rem;
+  margin: 0.12rem 0.75rem;
   border-radius: var(--radius-sm);
-  color: rgba(248, 245, 239, 0.72);
+  color: rgba(250, 248, 243, 0.7);
   text-decoration: none;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   font-weight: 500;
+  position: relative;
   transition: all var(--transition-fast);
 }
 
 .erp-nav-link:hover {
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.065);
   color: #FFFFFF;
   transform: translateX(2px);
 }
 
 .erp-nav-link.active {
   background: var(--panel-accent-soft);
-  color: var(--panel-accent);
+  color: #FFFFFF;
   font-weight: 600;
   box-shadow: inset 3px 0 0 var(--panel-accent);
 }
 
-/* Premium Cards */
+.erp-nav-link.active svg {
+  color: var(--panel-accent);
+}
+
+.erp-sidebar.collapsed .erp-nav-link {
+  justify-content: center;
+  padding: 0.7rem;
+  margin: 0.2rem 0.65rem;
+}
+
+/* =========================================================
+   PREMIUM CARDS & HERO SURFACES
+   ========================================================= */
 .erp-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
@@ -115,72 +169,203 @@ h1, h2, h3, h4, h5, h6, .font-display {
   transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
 }
 
+.erp-card-elevated {
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
 .erp-card-hover:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   box-shadow: var(--shadow-md);
   border-color: var(--panel-accent);
 }
 
-/* Form Controls Theme Support */
+.erp-hero-banner {
+  background: var(--panel-gradient);
+  color: #FAF8F3;
+  border-radius: var(--radius-lg);
+  padding: 1.75rem 2rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.erp-hero-banner::after {
+  content: '';
+  position: absolute;
+  top: -40%;
+  right: -8%;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* =========================================================
+   FORMS & CONTROLS
+   ========================================================= */
 .form-control, .form-select {
-  background-color: var(--bg-surface);
+  background-color: var(--bg-input);
   color: var(--text-primary);
-  border-color: var(--border-color);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  padding: 0.55rem 0.85rem;
+  font-size: 0.885rem;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.form-control-sm, .form-select-sm {
+  padding: 0.38rem 0.7rem;
+  font-size: 0.82rem;
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
 }
 
 .form-control:focus, .form-select:focus {
-  background-color: var(--bg-surface);
+  background-color: var(--bg-input);
   color: var(--text-primary);
   border-color: var(--panel-accent);
   box-shadow: 0 0 0 3px var(--panel-accent-soft);
 }
 
+.form-check-input:checked {
+  background-color: var(--panel-accent);
+  border-color: var(--panel-accent);
+}
+
+.form-check-input:focus {
+  border-color: var(--panel-accent);
+  box-shadow: 0 0 0 3px var(--panel-accent-soft);
+}
+
+.form-label {
+  color: var(--text-secondary);
+  margin-bottom: 0.35rem;
+}
+
+.input-group-text {
+  background-color: var(--bg-surface-alt);
+  border-color: var(--border-color);
+  color: var(--text-secondary);
+}
+
+/* =========================================================
+   TABLES
+   ========================================================= */
 .table {
   color: var(--text-primary);
   --bs-table-bg: transparent;
   --bs-table-color: var(--text-primary);
-  --bs-table-border-color: var(--border-color);
-  --bs-table-hover-bg: var(--border-subtle);
+  --bs-table-border-color: var(--border-subtle);
+  --bs-table-hover-bg: var(--bg-table-hover);
 }
 
-/* Buttons */
-.btn-erp-primary {
-  background: var(--panel-accent);
-  color: #FFFFFF;
-  border: none;
-  font-weight: 600;
+.table > thead th {
+  background-color: var(--bg-table-head);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.table > tbody > tr {
+  transition: background-color var(--transition-fast);
+}
+
+.table > tbody > tr > td {
+  padding-top: 0.82rem;
+  padding-bottom: 0.82rem;
+  vertical-align: middle;
+}
+
+/* =========================================================
+   BUTTONS
+   ========================================================= */
+.btn {
   border-radius: var(--radius-sm);
-  padding: 0.52rem 1.05rem;
+  font-weight: 500;
   transition: all var(--transition-fast);
 }
 
-.panel-super-admin .btn-erp-primary {
-  color: #101010;
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-erp-primary {
+  background: var(--panel-accent);
+  color: var(--panel-accent-text);
+  border: 1px solid transparent;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  padding: 0.54rem 1.15rem;
+  box-shadow: 0 2px 8px var(--panel-accent-soft);
+  transition: all var(--transition-fast);
 }
 
 .btn-erp-primary:hover {
   filter: brightness(1.08);
   transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
-  color: inherit;
+  box-shadow: 0 6px 16px var(--panel-accent-soft);
+  color: var(--panel-accent-text);
 }
 
 .btn-erp-primary:active {
   transform: translateY(0);
 }
 
-/* Status Badges */
+.btn-erp-ghost {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+.btn-erp-ghost:hover {
+  background: var(--bg-surface-alt);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  transition: all var(--transition-fast);
+}
+
+.icon-btn:hover {
+  border-color: var(--panel-accent);
+  color: var(--panel-accent);
+  background: var(--panel-accent-soft);
+}
+
+/* =========================================================
+   STATUS BADGES
+   ========================================================= */
 .erp-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.25rem 0.65rem;
+  gap: 0.38rem;
+  padding: 0.26rem 0.68rem;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.73rem;
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
 }
 
 .badge-success { background: rgba(22, 163, 106, 0.14); color: #16A36A; }
@@ -188,19 +373,125 @@ h1, h2, h3, h4, h5, h6, .font-display {
 .badge-danger { background: rgba(220, 69, 69, 0.14); color: #DC4545; }
 .badge-info { background: rgba(57, 134, 216, 0.15); color: #3986D8; }
 .badge-gold { background: rgba(198, 161, 91, 0.18); color: #C6A15B; }
+.badge-indigo { background: rgba(99, 102, 241, 0.15); color: #6366F1; }
+.badge-burgundy { background: rgba(136, 19, 55, 0.14); color: #BE185D; }
 .badge-slate { background: rgba(134, 140, 152, 0.16); color: var(--text-secondary); }
 
-/* Skeleton Shimmer */
+/* =========================================================
+   SEGMENTED TABS & FILTER PILLS
+   ========================================================= */
+.erp-segmented-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.28rem;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  flex-wrap: wrap;
+}
+
+.erp-segmented-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  transition: all var(--transition-fast);
+  cursor: pointer;
+}
+
+.erp-segmented-tab:hover {
+  color: var(--text-primary);
+  background: var(--bg-surface);
+}
+
+.erp-segmented-tab.active {
+  background: var(--panel-accent);
+  color: var(--panel-accent-text);
+  box-shadow: var(--shadow-xs);
+}
+
+.erp-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.36rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.79rem;
+  font-weight: 600;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+  cursor: pointer;
+}
+
+.erp-filter-pill:hover {
+  border-color: var(--panel-accent);
+  color: var(--text-primary);
+}
+
+.erp-filter-pill.active {
+  background: var(--panel-accent);
+  border-color: var(--panel-accent);
+  color: var(--panel-accent-text);
+  box-shadow: 0 2px 8px var(--panel-accent-soft);
+}
+
+/* =========================================================
+   POS & KDS SPECIALIZED SURFACES
+   ========================================================= */
+.erp-pos-tile {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+  cursor: pointer;
+  user-select: none;
+}
+
+.erp-pos-tile:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--panel-accent);
+  box-shadow: var(--shadow-md);
+}
+
+.erp-pos-tile:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.erp-pos-tile:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@keyframes pulseLive {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(1.2); }
+}
+
+.pulse-live {
+  animation: pulseLive 1.8s ease-in-out infinite;
+}
+
+/* =========================================================
+   SKELETON & ANIMATIONS
+   ========================================================= */
 .erp-skeleton {
   background: linear-gradient(90deg, var(--border-subtle) 25%, var(--border-color) 50%, var(--border-subtle) 75%);
   background-size: 200% 100%;
   animation: skeletonShimmer 1.4s infinite linear;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
 }
 
-/* Animations */
 @keyframes fadeSlideUp {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -225,7 +516,9 @@ h1, h2, h3, h4, h5, h6, .font-display {
   }
 }
 
-/* Responsive Sidebar */
+/* =========================================================
+   RESPONSIVE SIDEBAR & MOBILE
+   ========================================================= */
 @media (max-width: 991.98px) {
   .erp-sidebar {
     transform: translateX(-100%);
@@ -236,9 +529,17 @@ h1, h2, h3, h4, h5, h6, .font-display {
   .erp-main, .erp-sidebar.collapsed + .erp-main {
     margin-left: 0;
   }
+  .erp-topbar {
+    padding: 0 1rem;
+  }
+  .erp-content {
+    padding: 1rem;
+  }
 }
 
-/* Print Receipt Support */
+/* =========================================================
+   PRINT RECEIPT SUPPORT
+   ========================================================= */
 @media print {
   body * {
     visibility: hidden;

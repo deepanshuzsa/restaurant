@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpDown, ChevronLeft, ChevronRight, Inbox, Search } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Inbox, Search } from 'lucide-react';
 
 export default function DataTable({
   columns = [],
@@ -23,7 +23,11 @@ export default function DataTable({
       const q = search.toLowerCase();
       rows = rows.filter((row) =>
         columns.some((col) => {
-          const val = col.accessor ? (typeof col.accessor === 'function' ? col.accessor(row) : row[col.accessor]) : '';
+          const val = col.accessor
+            ? typeof col.accessor === 'function'
+              ? col.accessor(row)
+              : row[col.accessor]
+            : '';
           return String(val ?? '').toLowerCase().includes(q);
         })
       );
@@ -59,14 +63,14 @@ export default function DataTable({
       {(searchable || filters) && (
         <div
           className="p-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2"
-          style={{ borderColor: 'var(--border-color)' }}
+          style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}
         >
           {searchable && (
-            <div className="position-relative" style={{ minWidth: 240, maxWidth: 340, flex: '1 1 240px' }}>
+            <div className="position-relative" style={{ minWidth: 240, maxWidth: 360, flex: '1 1 240px' }}>
               <Search
                 size={15}
                 className="position-absolute top-50 translate-middle-y"
-                style={{ left: 12, color: 'var(--text-muted)' }}
+                style={{ left: 13, color: 'var(--text-muted)' }}
               />
               <input
                 type="text"
@@ -87,25 +91,33 @@ export default function DataTable({
       <div className="table-responsive">
         <table className="table table-hover align-middle mb-0">
           <thead>
-            <tr style={{ backgroundColor: 'var(--border-subtle)' }}>
-              {columns.map((col, idx) => (
-                <th
-                  key={idx}
-                  className={`small fw-semibold text-uppercase py-3 px-3 ${col.sortable ? 'cursor-pointer user-select-none' : ''}`}
-                  style={{
-                    color: 'var(--text-secondary)',
-                    fontSize: '0.73rem',
-                    letterSpacing: '0.04em',
-                    cursor: col.sortable ? 'pointer' : 'default',
-                  }}
-                  onClick={() => col.sortable && toggleSort(col.sortKey || col.accessor)}
-                >
-                  <span className="d-inline-flex align-items-center gap-1">
-                    {col.header}
-                    {col.sortable && <ArrowUpDown size={12} />}
-                  </span>
-                </th>
-              ))}
+            <tr>
+              {columns.map((col, idx) => {
+                const colKey = col.sortKey || col.accessor;
+                const isSorted = col.sortable && sortKey === colKey;
+                return (
+                  <th
+                    key={idx}
+                    className={`py-3 px-3 ${col.sortable ? 'user-select-none' : ''}`}
+                    style={{ cursor: col.sortable ? 'pointer' : 'default' }}
+                    onClick={() => col.sortable && toggleSort(colKey)}
+                  >
+                    <span className="d-inline-flex align-items-center gap-1">
+                      {col.header}
+                      {col.sortable &&
+                        (isSorted ? (
+                          sortDir === 'asc' ? (
+                            <ArrowUp size={12} style={{ color: 'var(--panel-accent)' }} />
+                          ) : (
+                            <ArrowDown size={12} style={{ color: 'var(--panel-accent)' }} />
+                          )
+                        ) : (
+                          <ArrowUpDown size={12} style={{ opacity: 0.45 }} />
+                        ))}
+                    </span>
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
@@ -114,7 +126,7 @@ export default function DataTable({
                 <tr key={r}>
                   {columns.map((__, c) => (
                     <td key={c} className="px-3 py-3">
-                      <div className="erp-skeleton" style={{ height: 14, width: '80%' }} />
+                      <div className="erp-skeleton" style={{ height: 14, width: '78%' }} />
                     </td>
                   ))}
                 </tr>
@@ -122,9 +134,14 @@ export default function DataTable({
             ) : paged.length === 0 ? (
               <tr>
                 <td colSpan={columns.length} className="text-center py-5">
-                  <Inbox size={34} style={{ color: 'var(--text-muted)' }} className="mb-2" />
+                  <div
+                    className="d-inline-flex align-items-center justify-content-center rounded-circle mb-2"
+                    style={{ width: 52, height: 52, background: 'var(--bg-surface-alt)', color: 'var(--text-muted)' }}
+                  >
+                    <Inbox size={24} />
+                  </div>
                   <div className="fw-semibold">{emptyTitle}</div>
-                  <div className="small" style={{ color: 'var(--text-muted)' }}>
+                  <div className="small mt-1" style={{ color: 'var(--text-muted)' }}>
                     {emptySubtitle}
                   </div>
                 </td>
@@ -133,7 +150,7 @@ export default function DataTable({
               paged.map((row, rIdx) => (
                 <tr key={row.id || rIdx}>
                   {columns.map((col, cIdx) => (
-                    <td key={cIdx} className="px-3 py-2.5 small">
+                    <td key={cIdx} className="px-3 small">
                       {col.render
                         ? col.render(row)
                         : typeof col.accessor === 'function'
@@ -150,27 +167,29 @@ export default function DataTable({
 
       {!loading && filtered.length > pageSize && (
         <div
-          className="px-3 py-2 border-top d-flex align-items-center justify-content-between small"
-          style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}
+          className="px-3 py-2.5 border-top d-flex flex-wrap align-items-center justify-content-between gap-2 small"
+          style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-surface-alt)' }}
         >
           <span>
-            Showing {(safePage - 1) * pageSize + 1}–{Math.min(safePage * pageSize, filtered.length)} of {filtered.length}
+            Showing <strong>{(safePage - 1) * pageSize + 1}</strong>–
+            <strong>{Math.min(safePage * pageSize, filtered.length)}</strong> of{' '}
+            <strong>{filtered.length}</strong> records
           </span>
           <div className="d-flex align-items-center gap-1">
             <button
               type="button"
-              className="btn btn-sm btn-outline-secondary"
+              className="btn btn-sm btn-erp-ghost px-2"
               disabled={safePage <= 1}
               onClick={() => setPage((p) => p - 1)}
             >
               <ChevronLeft size={14} />
             </button>
-            <span className="px-2 fw-medium">
+            <span className="px-2 fw-semibold font-mono" style={{ fontSize: '0.78rem' }}>
               {safePage} / {totalPages}
             </span>
             <button
               type="button"
-              className="btn btn-sm btn-outline-secondary"
+              className="btn btn-sm btn-erp-ghost px-2"
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => p + 1)}
             >

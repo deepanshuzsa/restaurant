@@ -6,9 +6,9 @@ import WebsiteFooter from './WebsiteFooter';
 
 export default function BurgerLayersLanding() {
   return (
-    <div className="burger-site min-h-screen bg-[#0D0D0D] text-[#F5EFE6] selection:bg-[#E89A3C] selection:text-[#0D0D0D]">
+    <div className="min-vh-100 d-flex flex-column" style={{ background: '#0B0D12', color: '#FAF8F3' }}>
       <WebsiteNavbar />
-      <main>
+      <main className="flex-grow-1">
         <ExplodedBurgerHero />
         <CraftedShowcase />
         <BuildYourStack />
