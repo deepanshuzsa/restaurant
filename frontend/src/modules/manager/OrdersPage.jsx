@@ -1,16 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, Clock, Eye, ShoppingBag, XCircle } from 'lucide-react';
 import api from '../../api/client';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { formatCurrency, formatDateTime, getApiError } from '../../utils/format';
 import ManagerLayout from './ManagerLayout';
-import PageHeader from '../../components/common/PageHeader';
-import DataTable from '../../components/common/DataTable';
 import StatusBadge from '../../components/common/StatusBadge';
-import StatCard from '../../components/common/StatCard';
-import Modal from '../../components/common/Modal';
 import { MotionPage } from '../../components/common/MotionPrimitives';
+import {
+  Mgr3DStatCard,
+  MgrDataTable,
+  MgrModal,
+  MgrPageHeader,
+} from './components/MgrWidgets';
 
 export default function OrdersPage() {
   const { settings } = useAuth();
@@ -24,7 +26,7 @@ export default function OrdersPage() {
   const [cancelTarget, setCancelTarget] = useState(null);
   const [cancelReason, setCancelReason] = useState('Customer requested cancellation');
 
-  const loadOrders = async () => {
+  const loadOrders = useCallback(async () => {
     setLoading(true);
     try {
       const { data } = await api.get('/orders', { params: { status: statusFilter || undefined, per_page: 50 } });
@@ -32,11 +34,11 @@ export default function OrdersPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [statusFilter]);
 
   useEffect(() => {
     loadOrders();
-  }, [statusFilter]);
+  }, [loadOrders]);
 
   const submitCancelOrder = async (e) => {
     e.preventDefault();
@@ -53,23 +55,37 @@ export default function OrdersPage() {
   };
 
   const columns = [
-    { header: 'Order #', accessor: 'order_number', render: (r) => <span className="font-mono fw-semibold">{r.order_number}</span> },
-    { header: 'Type', accessor: 'order_type', render: (r) => <span className="text-capitalize">{r.order_type?.replace('_', ' ')}</span> },
-    { header: 'Table / Guest', render: (r) => <div><div className="fw-semibold">{r.customer_name || 'Walk-in'}</div><div className="small text-muted">{r.table?.table_number || r.order_source}</div></div> },
-    { header: 'Items', render: (r) => <span className="erp-badge badge-slate">{r.items?.length || 0} items</span> },
-    { header: 'Total', accessor: 'grand_total', render: (r) => <span className="fw-bold font-mono">{formatCurrency(r.grand_total, sym)}</span> },
-    { header: 'Order Status', render: (r) => <StatusBadge status={r.status} /> },
-    { header: 'Payment', render: (r) => <StatusBadge status={r.payment_status} /> },
-    { header: 'Created', render: (r) => <span className="small text-muted">{formatDateTime(r.created_at)}</span> },
+    { header: 'Order #', accessor: 'order_number', sortable: true, render: (r) => <span className="font-mono fw-bold">{r.order_number}</span> },
+    { header: 'Type', accessor: 'order_type', render: (r) => <span className="mgr-badge mgr-badge-sage text-capitalize">{r.order_type?.replace('_', ' ')}</span> },
+    {
+      header: 'Table / Guest',
+      accessor: (r) => r.customer_name || 'Walk-in',
+      render: (r) => (
+        <div>
+          <div className="fw-semibold">{r.customer_name || 'Walk-in'}</div>
+          <div className="small" style={{ color: 'var(--mgr-text-muted)', fontSize: '0.75rem' }}>
+            {r.table?.table_number || r.order_source}
+          </div>
+        </div>
+      ),
+    },
+    { header: 'Items', render: (r) => <span className="mgr-badge mgr-badge-gold">{r.items?.length || 0} items</span> },
+    { header: 'Total', accessor: 'grand_total', sortable: true, render: (r) => <span className="fw-bold font-mono">{formatCurrency(r.grand_total, sym)}</span> },
+    { header: 'Order Status', accessor: 'status', render: (r) => <StatusBadge status={r.status} /> },
+    { header: 'Payment', accessor: 'payment_status', render: (r) => <StatusBadge status={r.payment_status} /> },
+    { header: 'Created', accessor: 'created_at', sortable: true, render: (r) => <span className="small" style={{ color: 'var(--mgr-text-muted)' }}>{formatDateTime(r.created_at)}</span> },
     {
       header: 'Actions',
       render: (r) => (
-        <div className="d-flex gap-1">
-          <button type="button" className="btn btn-sm btn-erp-ghost px-2" onClick={() => setSelected(r)} title="Inspect Order"><Eye size={14} /></button>
+        <div className="d-flex gap-1.5">
+          <button type="button" className="mgr-icon-btn" style={{ width: 32, height: 32 }} onClick={() => setSelected(r)} title="Inspect Order">
+            <Eye size={14} />
+          </button>
           {!['completed', 'cancelled'].includes(r.status) && (
             <button
               type="button"
-              className="btn btn-sm btn-erp-ghost px-2 text-danger"
+              className="mgr-icon-btn"
+              style={{ width: 32, height: 32, color: '#C25838' }}
               onClick={() => {
                 setCancelTarget(r);
                 setCancelReason('Customer requested cancellation');
@@ -90,25 +106,25 @@ export default function OrdersPage() {
   return (
     <ManagerLayout>
       <MotionPage>
-        <PageHeader
+        <MgrPageHeader
           title="Order Management"
-          subtitle="Track dine-in, takeaway, and delivery orders across kitchen and billing."
+          subtitle="Track dine-in, takeaway, and delivery orders across kitchen orchestration and billing."
           breadcrumbs={[{ label: 'Manager', to: '/manager/dashboard' }, { label: 'Orders' }]}
         />
 
         <div className="row g-3 mb-4">
           <div className="col-md-4">
-            <StatCard variant="compact" title="Loaded Orders" value={orders.length} icon={ShoppingBag} subtitle="Recent order feed" />
+            <Mgr3DStatCard loading={loading} theme="forest" title="Loaded Orders" numericValue={orders.length} icon={ShoppingBag} subtitle="Recent order feed" />
           </div>
           <div className="col-md-4">
-            <StatCard variant="compact" title="Active in Queue" value={activeCount} icon={Clock} accentColor="#E6A23C" subtitle="Pending to ready" />
+            <Mgr3DStatCard loading={loading} theme="gold" title="Active in Queue" numericValue={activeCount} icon={Clock} subtitle="Pending to ready" />
           </div>
           <div className="col-md-4">
-            <StatCard variant="compact" title="Completed" value={completedCount} icon={CheckCircle2} accentColor="#16A36A" subtitle="Fulfilled orders" />
+            <Mgr3DStatCard loading={loading} theme="sage" title="Completed" numericValue={completedCount} icon={CheckCircle2} subtitle="Fulfilled orders" />
           </div>
         </div>
 
-        <DataTable
+        <MgrDataTable
           columns={columns}
           data={orders}
           loading={loading}
@@ -119,7 +135,7 @@ export default function OrdersPage() {
                 <button
                   key={st || 'all'}
                   type="button"
-                  className={`erp-filter-pill text-capitalize ${statusFilter === st ? 'active' : ''}`}
+                  className={`mgr-filter-pill text-capitalize ${statusFilter === st ? 'active' : ''}`}
                   onClick={() => setStatusFilter(st)}
                 >
                   {st || 'All'}
@@ -129,54 +145,59 @@ export default function OrdersPage() {
           }
         />
 
-        <Modal open={Boolean(selected)} onClose={() => setSelected(null)} title={`Order ${selected?.order_number}`} size="lg">
+        <MgrModal open={Boolean(selected)} onClose={() => setSelected(null)} title={`Order ${selected?.order_number}`} size="lg">
           {selected && (
             <div>
-              <div className="d-flex flex-wrap gap-3 mb-3 p-3 rounded-3 border small" style={{ backgroundColor: 'var(--bg-surface-alt)', borderColor: 'var(--border-subtle)' }}>
+              <div
+                className="d-flex flex-wrap gap-3 mb-3 p-3 rounded-4 border small"
+                style={{ backgroundColor: 'var(--mgr-surface-ivory)', borderColor: 'var(--mgr-border-subtle)' }}
+              >
                 <div><strong>Customer:</strong> {selected.customer_name || 'Walk-in'}</div>
                 <div><strong>Type:</strong> <span className="text-capitalize">{selected.order_type?.replace('_', ' ')}</span></div>
                 <div><strong>Table:</strong> {selected.table?.table_number || 'N/A'}</div>
                 <div><strong>Status:</strong> <StatusBadge status={selected.status} /></div>
                 <div><strong>Payment:</strong> <StatusBadge status={selected.payment_status} /></div>
               </div>
-              <table className="table table-sm mb-3">
-                <thead>
-                  <tr>
-                    <th>Item</th>
-                    <th>Qty</th>
-                    <th className="text-end">Price</th>
-                    <th className="text-end">Total</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(selected.items || []).map((it) => (
-                    <tr key={it.id}>
-                      <td>
-                        <div className="fw-semibold">{it.item_name} {it.variation_name ? `(${it.variation_name})` : ''}</div>
-                        {it.addons?.length > 0 && (
-                          <div className="small text-muted">+ {it.addons.map((a) => a.addon_name).join(', ')}</div>
-                        )}
-                      </td>
-                      <td>{it.quantity}</td>
-                      <td className="text-end font-mono">{formatCurrency(it.unit_price, sym)}</td>
-                      <td className="text-end fw-semibold font-mono">{formatCurrency(it.line_total, sym)}</td>
+              <div className="table-responsive mb-3">
+                <table className="table mgr-table table-sm">
+                  <thead>
+                    <tr>
+                      <th>Item</th>
+                      <th>Qty</th>
+                      <th className="text-end">Price</th>
+                      <th className="text-end">Total</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-              <div className="d-flex flex-column align-items-end small gap-1 pt-2 border-top" style={{ borderColor: 'var(--border-subtle)' }}>
+                  </thead>
+                  <tbody>
+                    {(selected.items || []).map((it) => (
+                      <tr key={it.id}>
+                        <td>
+                          <div className="fw-semibold">{it.item_name} {it.variation_name ? `(${it.variation_name})` : ''}</div>
+                          {it.addons?.length > 0 && (
+                            <div className="small" style={{ color: 'var(--mgr-text-muted)' }}>+ {it.addons.map((a) => a.addon_name).join(', ')}</div>
+                          )}
+                        </td>
+                        <td>{it.quantity}</td>
+                        <td className="text-end font-mono">{formatCurrency(it.unit_price, sym)}</td>
+                        <td className="text-end fw-semibold font-mono">{formatCurrency(it.line_total, sym)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="d-flex flex-column align-items-end small gap-1 pt-2 border-top" style={{ borderColor: 'var(--mgr-border-subtle)' }}>
                 <div>Subtotal: <strong className="font-mono">{formatCurrency(selected.subtotal, sym)}</strong></div>
                 <div>Discount: <strong className="font-mono">-{formatCurrency(selected.discount_amount, sym)}</strong></div>
                 <div>Tax ({selected.tax_rate}%): <strong className="font-mono">{formatCurrency(selected.tax_amount, sym)}</strong></div>
-                <div className="fs-6 fw-bold font-mono mt-1" style={{ color: 'var(--panel-accent)' }}>
+                <div className="fs-6 fw-bold font-mono mt-1" style={{ color: 'var(--mgr-emerald)' }}>
                   Grand Total: {formatCurrency(selected.grand_total, sym)}
                 </div>
               </div>
             </div>
           )}
-        </Modal>
+        </MgrModal>
 
-        <Modal open={Boolean(cancelTarget)} onClose={() => setCancelTarget(null)} title={`Cancel Order • ${cancelTarget?.order_number}`} size="sm">
+        <MgrModal open={Boolean(cancelTarget)} onClose={() => setCancelTarget(null)} title={`Cancel Order • ${cancelTarget?.order_number}`} size="sm">
           <form onSubmit={submitCancelOrder}>
             <div className="mb-3">
               <label className="form-label small fw-semibold">Cancellation Reason</label>
@@ -189,11 +210,11 @@ export default function OrdersPage() {
               />
             </div>
             <div className="d-flex justify-content-end gap-2">
-              <button type="button" className="btn btn-sm btn-erp-ghost" onClick={() => setCancelTarget(null)}>Keep Order</button>
-              <button type="submit" className="btn btn-sm btn-danger fw-semibold">Confirm Cancellation</button>
+              <button type="button" className="btn mgr-btn-ghost" onClick={() => setCancelTarget(null)}>Close</button>
+              <button type="submit" className="btn btn-danger" style={{ borderRadius: 12 }}>Confirm Cancel</button>
             </div>
           </form>
-        </Modal>
+        </MgrModal>
       </MotionPage>
     </ManagerLayout>
   );

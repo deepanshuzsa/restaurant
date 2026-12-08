@@ -5,13 +5,15 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { formatCurrency, formatDate, getApiError } from '../../utils/format';
 import ManagerLayout from './ManagerLayout';
-import PageHeader from '../../components/common/PageHeader';
-import DataTable from '../../components/common/DataTable';
 import StatusBadge from '../../components/common/StatusBadge';
-import StatCard from '../../components/common/StatCard';
-import Modal from '../../components/common/Modal';
-import ConfirmDialog from '../../components/common/ConfirmDialog';
 import { MotionPage } from '../../components/common/MotionPrimitives';
+import {
+  Mgr3DStatCard,
+  MgrConfirmDialog,
+  MgrDataTable,
+  MgrModal,
+  MgrPageHeader,
+} from './components/MgrWidgets';
 
 export default function SuppliersPurchasesPage() {
   const { settings } = useAuth();
@@ -90,20 +92,20 @@ export default function SuppliersPurchasesPage() {
   };
 
   const poCols = [
-    { header: 'PO #', accessor: 'po_number', render: (r) => <span className="font-mono fw-semibold">{r.po_number}</span> },
+    { header: 'PO #', accessor: 'po_number', render: (r) => <span className="font-mono fw-bold">{r.po_number}</span> },
     { header: 'Supplier', render: (r) => <span className="fw-medium">{r.supplier?.name}</span> },
     { header: 'Order Date', render: (r) => formatDate(r.order_date) },
-    { header: 'Items', render: (r) => <span className="erp-badge badge-slate">{r.items?.length || 0} items</span> },
+    { header: 'Items', render: (r) => <span className="mgr-badge mgr-badge-sage">{r.items?.length || 0} items</span> },
     { header: 'Total', render: (r) => <span className="fw-bold font-mono">{formatCurrency(r.total_amount, sym)}</span> },
     { header: 'Status', render: (r) => <StatusBadge status={r.status} /> },
     {
       header: 'Action',
       render: (r) => r.status !== 'received' && r.status !== 'cancelled' ? (
-        <button type="button" className="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-1" onClick={() => setConfirmReceivePo(r)}>
+        <button type="button" className="btn btn-sm mgr-btn-primary py-1 px-2.5 d-inline-flex align-items-center gap-1" style={{ fontSize: '0.75rem' }} onClick={() => setConfirmReceivePo(r)}>
           <PackageCheck size={14} /> Receive Stock
         </button>
       ) : (
-        <span className="small text-muted">Received {formatDate(r.received_date)}</span>
+        <span className="small" style={{ color: 'var(--mgr-text-muted)' }}>Received {formatDate(r.received_date)}</span>
       ),
     },
   ];
@@ -113,24 +115,24 @@ export default function SuppliersPurchasesPage() {
     { header: 'Contact Person', accessor: 'contact_person' },
     { header: 'Phone', accessor: 'phone', render: (r) => <span className="font-mono small">{r.phone}</span> },
     { header: 'Email', accessor: 'email' },
-    { header: 'POs', accessor: 'purchase_orders_count', render: (r) => <span className="erp-badge badge-slate">{r.purchase_orders_count ?? 0}</span> },
+    { header: 'POs', accessor: 'purchase_orders_count', render: (r) => <span className="mgr-badge mgr-badge-gold">{r.purchase_orders_count ?? 0}</span> },
   ];
 
   return (
     <ManagerLayout>
       <MotionPage>
-        <PageHeader
+        <MgrPageHeader
           title="Suppliers & Purchase Orders"
           subtitle="Manage vendor relationships, procurement orders, and automated stock receiving."
           breadcrumbs={[{ label: 'Manager', to: '/manager/dashboard' }, { label: 'Purchases' }]}
           actions={
             <div className="d-flex gap-2">
-              <button type="button" className="btn btn-erp-ghost btn-sm" onClick={() => { setSupForm({ name: '', contact_person: '', phone: '', email: '', address: '' }); setSupModal(true); }}>
+              <button type="button" className="btn mgr-btn-ghost btn-sm" onClick={() => { setSupForm({ name: '', contact_person: '', phone: '', email: '', address: '' }); setSupModal(true); }}>
                 + Add Supplier
               </button>
               <button
                 type="button"
-                className="btn btn-erp-primary btn-sm d-flex align-items-center gap-1.5"
+                className="btn mgr-btn-primary btn-sm d-inline-flex align-items-center gap-1.5"
                 onClick={() => {
                   setPoForm({
                     supplier_id: suppliers[0]?.id || '',
@@ -150,24 +152,24 @@ export default function SuppliersPurchasesPage() {
 
         <div className="row g-3 mb-4">
           <div className="col-md-4">
-            <StatCard variant="compact" title="Purchase Orders" value={orders.length} icon={Truck} subtitle="Total procurement" />
+            <Mgr3DStatCard loading={loading} theme="forest" title="Purchase Orders" numericValue={orders.length} icon={Truck} subtitle="Total procurement" />
           </div>
           <div className="col-md-4">
-            <StatCard variant="compact" title="Pending Receipt" value={orders.filter((o) => o.status !== 'received' && o.status !== 'cancelled').length} icon={PackageCheck} accentColor="#E6A23C" subtitle="Awaiting delivery" />
+            <Mgr3DStatCard loading={loading} theme="gold" title="Pending Receipt" numericValue={orders.filter((o) => o.status !== 'received' && o.status !== 'cancelled').length} icon={PackageCheck} subtitle="Awaiting delivery" />
           </div>
           <div className="col-md-4">
-            <StatCard variant="compact" title="Active Suppliers" value={suppliers.length} icon={Plus} subtitle="Registered vendors" />
+            <Mgr3DStatCard loading={loading} theme="sage" title="Active Suppliers" numericValue={suppliers.length} icon={Plus} subtitle="Registered vendors" />
           </div>
         </div>
 
         <div className="d-flex gap-2 mb-3">
-          <button type="button" className={`btn btn-sm fw-semibold ${tab === 'po' ? 'btn-erp-primary' : 'btn-erp-ghost'}`} onClick={() => setTab('po')}>Purchase Orders ({orders.length})</button>
-          <button type="button" className={`btn btn-sm fw-semibold ${tab === 'suppliers' ? 'btn-erp-primary' : 'btn-erp-ghost'}`} onClick={() => setTab('suppliers')}>Suppliers ({suppliers.length})</button>
+          <button type="button" className={`mgr-filter-pill ${tab === 'po' ? 'active' : ''}`} onClick={() => setTab('po')}>Purchase Orders ({orders.length})</button>
+          <button type="button" className={`mgr-filter-pill ${tab === 'suppliers' ? 'active' : ''}`} onClick={() => setTab('suppliers')}>Suppliers ({suppliers.length})</button>
         </div>
 
-        {tab === 'po' ? <DataTable columns={poCols} data={orders} loading={loading} /> : <DataTable columns={supCols} data={suppliers} loading={loading} />}
+        {tab === 'po' ? <MgrDataTable columns={poCols} data={orders} loading={loading} /> : <MgrDataTable columns={supCols} data={suppliers} loading={loading} />}
 
-        <Modal open={supModal} onClose={() => setSupModal(false)} title="Add Supplier">
+        <MgrModal open={supModal} onClose={() => setSupModal(false)} title="Add Supplier">
           <form onSubmit={saveSupplier}>
             <div className="mb-2"><label className="form-label small fw-semibold">Supplier Name</label><input className="form-control" value={supForm.name} onChange={(e) => setSupForm({ ...supForm, name: e.target.value })} required /></div>
             <div className="row g-2 mb-2">
@@ -176,11 +178,11 @@ export default function SuppliersPurchasesPage() {
             </div>
             <div className="mb-2"><label className="form-label small fw-semibold">Email</label><input type="email" className="form-control" value={supForm.email} onChange={(e) => setSupForm({ ...supForm, email: e.target.value })} /></div>
             <div className="mb-3"><label className="form-label small fw-semibold">Address</label><textarea className="form-control" rows={2} value={supForm.address} onChange={(e) => setSupForm({ ...supForm, address: e.target.value })} /></div>
-            <button type="submit" className="btn btn-erp-primary">Save Supplier</button>
+            <button type="submit" className="btn mgr-btn-primary">Save Supplier</button>
           </form>
-        </Modal>
+        </MgrModal>
 
-        <Modal open={poModal} onClose={() => setPoModal(false)} title="Create Purchase Order" size="lg">
+        <MgrModal open={poModal} onClose={() => setPoModal(false)} title="Create Purchase Order" size="lg">
           <form onSubmit={savePo}>
             <div className="row g-2 mb-3">
               <div className="col-md-6">
@@ -198,7 +200,7 @@ export default function SuppliersPurchasesPage() {
             <div className="mb-3">
               <div className="d-flex justify-content-between mb-2">
                 <span className="small fw-semibold">Order Items</span>
-                <button type="button" className="btn btn-sm btn-erp-ghost" onClick={() => setPoForm({ ...poForm, items: [...poForm.items, { inventory_item_id: invItems[0]?.id || '', quantity: 5, unit_price: 100 }] })}>+ Add Item</button>
+                <button type="button" className="btn btn-sm mgr-btn-ghost" onClick={() => setPoForm({ ...poForm, items: [...poForm.items, { inventory_item_id: invItems[0]?.id || '', quantity: 5, unit_price: 100 }] })}>+ Add Item</button>
               </div>
               {poForm.items.map((it, idx) => (
                 <div key={idx} className="row g-2 mb-2">
@@ -217,11 +219,11 @@ export default function SuppliersPurchasesPage() {
                 </div>
               ))}
             </div>
-            <button type="submit" className="btn btn-erp-primary">Submit Purchase Order</button>
+            <button type="submit" className="btn mgr-btn-primary">Submit Purchase Order</button>
           </form>
-        </Modal>
+        </MgrModal>
 
-        <ConfirmDialog
+        <MgrConfirmDialog
           open={Boolean(confirmReceivePo)}
           onClose={() => setConfirmReceivePo(null)}
           onConfirm={receivePo}

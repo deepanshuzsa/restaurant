@@ -1,16 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { CalendarCheck2, Plus, UserCheck, Users } from 'lucide-react';
 import api from '../../api/client';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { formatCurrency, formatDate, getApiError } from '../../utils/format';
 import ManagerLayout from './ManagerLayout';
-import PageHeader from '../../components/common/PageHeader';
-import DataTable from '../../components/common/DataTable';
 import StatusBadge from '../../components/common/StatusBadge';
-import StatCard from '../../components/common/StatCard';
-import Modal from '../../components/common/Modal';
 import { MotionPage } from '../../components/common/MotionPrimitives';
+import {
+  Mgr3DStatCard,
+  MgrDataTable,
+  MgrEditorialCard,
+  MgrModal,
+  MgrPageHeader,
+} from './components/MgrWidgets';
 
 export default function HrAttendancePage() {
   const { settings } = useAuth();
@@ -19,7 +22,7 @@ export default function HrAttendancePage() {
 
   const [tab, setTab] = useState('employees');
   const [employees, setEmployees] = useState([]);
-  const [attDate, setAttDate] = useState(new Date().toISOString().slice(0, 10));
+  const [attDate, setAttDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [attRecords, setAttRecords] = useState([]);
   const [monthlySummary, setMonthlySummary] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -29,7 +32,7 @@ export default function HrAttendancePage() {
     joining_date: new Date().toISOString().slice(0, 10), salary: 25000, salary_type: 'monthly', employment_status: 'active',
   });
 
-  const loadAll = async () => {
+  const loadAll = useCallback(async () => {
     setLoading(true);
     try {
       const [eRes, aRes, mRes] = await Promise.all([
@@ -43,11 +46,11 @@ export default function HrAttendancePage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [attDate]);
 
   useEffect(() => {
     loadAll();
-  }, [attDate]);
+  }, [loadAll]);
 
   const saveEmployee = async (e) => {
     e.preventDefault();
@@ -77,9 +80,26 @@ export default function HrAttendancePage() {
   };
 
   const empCols = [
-    { header: 'Code', accessor: 'employee_code', render: (r) => <span className="font-mono small fw-semibold">{r.employee_code}</span> },
-    { header: 'Employee', render: (r) => <div><div className="fw-semibold">{r.first_name} {r.last_name}</div><div className="small text-muted">{r.phone}</div></div> },
-    { header: 'Role & Dept', render: (r) => <div><div className="fw-medium">{r.job_role}</div><div className="small text-muted">{r.department}</div></div> },
+    { header: 'Code', accessor: 'employee_code', render: (r) => <span className="font-mono small fw-bold">{r.employee_code}</span> },
+    {
+      header: 'Employee',
+      accessor: (r) => `${r.first_name} ${r.last_name}`,
+      render: (r) => (
+        <div>
+          <div className="fw-semibold">{r.first_name} {r.last_name}</div>
+          <div className="small" style={{ color: 'var(--mgr-text-muted)' }}>{r.phone}</div>
+        </div>
+      ),
+    },
+    {
+      header: 'Role & Dept',
+      render: (r) => (
+        <div>
+          <div className="fw-medium">{r.job_role}</div>
+          <div className="small" style={{ color: 'var(--mgr-text-muted)' }}>{r.department}</div>
+        </div>
+      ),
+    },
     { header: 'Joined', render: (r) => formatDate(r.joining_date) },
     { header: 'Salary', render: (r) => <span className="font-mono fw-semibold">{r.salary !== undefined ? formatCurrency(r.salary, sym) : 'Restricted'}</span> },
     { header: 'Status', render: (r) => <StatusBadge status={r.employment_status} /> },
@@ -90,12 +110,12 @@ export default function HrAttendancePage() {
   return (
     <ManagerLayout>
       <MotionPage>
-        <PageHeader
+        <MgrPageHeader
           title="Employee & Attendance Management"
           subtitle="Manage restaurant staff profiles, daily check-ins, and monthly attendance."
           breadcrumbs={[{ label: 'Manager', to: '/manager/dashboard' }, { label: 'Staff & Attendance' }]}
           actions={
-            <button type="button" className="btn btn-erp-primary btn-sm d-flex align-items-center gap-1.5" onClick={() => setEmpModal(true)}>
+            <button type="button" className="btn mgr-btn-primary btn-sm d-inline-flex align-items-center gap-1.5" onClick={() => setEmpModal(true)}>
               <Plus size={15} /> Add Employee
             </button>
           }
@@ -103,48 +123,49 @@ export default function HrAttendancePage() {
 
         <div className="row g-3 mb-4">
           <div className="col-md-4">
-            <StatCard variant="compact" title="Total Staff" value={employees.length} icon={Users} subtitle="Registered employees" />
+            <Mgr3DStatCard loading={loading} theme="forest" title="Total Staff" numericValue={employees.length} icon={Users} subtitle="Registered employees" />
           </div>
           <div className="col-md-4">
-            <StatCard variant="compact" title="Present Today" value={presentToday} icon={UserCheck} accentColor="#16A36A" subtitle={`For ${attDate}`} />
+            <Mgr3DStatCard loading={loading} theme="sage" title="Present Today" numericValue={presentToday} icon={UserCheck} subtitle={`For ${attDate}`} />
           </div>
           <div className="col-md-4">
-            <StatCard variant="compact" title="Active Workforce" value={employees.filter((e) => e.employment_status === 'active').length} icon={CalendarCheck2} subtitle="On active roster" />
+            <Mgr3DStatCard loading={loading} theme="gold" title="Active Workforce" numericValue={employees.filter((e) => e.employment_status === 'active').length} icon={CalendarCheck2} subtitle="On active roster" />
           </div>
         </div>
 
         <div className="d-flex gap-2 mb-3 flex-wrap">
-          <button type="button" className={`btn btn-sm fw-semibold ${tab === 'employees' ? 'btn-erp-primary' : 'btn-erp-ghost'}`} onClick={() => setTab('employees')}>Employees ({employees.length})</button>
-          <button type="button" className={`btn btn-sm fw-semibold ${tab === 'daily' ? 'btn-erp-primary' : 'btn-erp-ghost'}`} onClick={() => setTab('daily')}>Daily Attendance</button>
-          <button type="button" className={`btn btn-sm fw-semibold ${tab === 'monthly' ? 'btn-erp-primary' : 'btn-erp-ghost'}`} onClick={() => setTab('monthly')}>Monthly Report</button>
+          <button type="button" className={`mgr-filter-pill ${tab === 'employees' ? 'active' : ''}`} onClick={() => setTab('employees')}>Employees ({employees.length})</button>
+          <button type="button" className={`mgr-filter-pill ${tab === 'daily' ? 'active' : ''}`} onClick={() => setTab('daily')}>Daily Attendance</button>
+          <button type="button" className={`mgr-filter-pill ${tab === 'monthly' ? 'active' : ''}`} onClick={() => setTab('monthly')}>Monthly Report</button>
         </div>
 
-        {tab === 'employees' && <DataTable columns={empCols} data={employees} loading={loading} />}
+        {tab === 'employees' && <MgrDataTable columns={empCols} data={employees} loading={loading} />}
 
         {tab === 'daily' && (
-          <div className="erp-card p-3 p-md-4">
-            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-              <h6 className="fw-bold font-display mb-0">Daily Attendance Sheet</h6>
-              <input type="date" className="form-control form-control-sm" style={{ width: 165 }} value={attDate} onChange={(e) => setAttDate(e.target.value)} />
-            </div>
+          <MgrEditorialCard
+            title="Daily Attendance Sheet"
+            subtitle="Mark check-ins and shift statuses"
+            icon={UserCheck}
+            action={<input type="date" className="form-control form-control-sm" style={{ width: 165 }} value={attDate} onChange={(e) => setAttDate(e.target.value)} />}
+          >
             <div className="table-responsive">
-              <table className="table align-middle mb-0">
+              <table className="table mgr-table align-middle">
                 <thead><tr><th>Code</th><th>Staff</th><th>Role</th><th>Status</th><th>Mark Attendance</th></tr></thead>
                 <tbody>
                   {attRecords.map((rec) => (
                     <tr key={rec.employee_id}>
                       <td className="font-mono small">{rec.employee_code}</td>
                       <td className="fw-semibold small">{rec.name}</td>
-                      <td className="small text-muted">{rec.job_role}</td>
-                      <td>{rec.attendance ? <StatusBadge status={rec.attendance.status} /> : <span className="small text-muted">Not marked</span>}</td>
+                      <td className="small" style={{ color: 'var(--mgr-text-muted)' }}>{rec.job_role}</td>
+                      <td>{rec.attendance ? <StatusBadge status={rec.attendance.status} /> : <span className="small" style={{ color: 'var(--mgr-text-muted)' }}>Not marked</span>}</td>
                       <td>
                         <div className="d-flex gap-1 flex-wrap">
                           {['present', 'late', 'half_day', 'absent', 'on_leave'].map((st) => (
                             <button
                               key={st}
                               type="button"
-                              className={`btn btn-sm text-capitalize ${rec.attendance?.status === st ? 'btn-erp-primary' : 'btn-erp-ghost'}`}
-                              style={{ fontSize: '0.72rem' }}
+                              className={`mgr-filter-pill text-capitalize ${rec.attendance?.status === st ? 'active' : ''}`}
+                              style={{ fontSize: '0.72rem', padding: '0.24rem 0.65rem' }}
                               onClick={() => markAttendance(rec.employee_id, st)}
                             >
                               {st.replace('_', ' ')}
@@ -157,14 +178,13 @@ export default function HrAttendancePage() {
                 </tbody>
               </table>
             </div>
-          </div>
+          </MgrEditorialCard>
         )}
 
         {tab === 'monthly' && (
-          <div className="erp-card p-3 p-md-4">
-            <h6 className="fw-bold font-display mb-3">Current Month Attendance Summary</h6>
+          <MgrEditorialCard title="Current Month Attendance Summary" subtitle="Aggregated monthly attendance metrics" icon={CalendarCheck2}>
             <div className="table-responsive">
-              <table className="table align-middle mb-0">
+              <table className="table mgr-table align-middle">
                 <thead><tr><th>Code</th><th>Name</th><th>Department</th><th>Present</th><th>Late</th><th>Half Day</th><th>Absent</th><th>Leave</th></tr></thead>
                 <tbody>
                   {monthlySummary.map((m) => (
@@ -172,20 +192,20 @@ export default function HrAttendancePage() {
                       <td className="font-mono small">{m.employee_code}</td>
                       <td className="fw-semibold small">{m.name}</td>
                       <td className="small">{m.department}</td>
-                      <td><span className="erp-badge badge-success">{m.present}</span></td>
-                      <td><span className="erp-badge badge-warning">{m.late}</span></td>
-                      <td><span className="erp-badge badge-info">{m.half_day}</span></td>
-                      <td><span className="erp-badge badge-danger">{m.absent}</span></td>
-                      <td><span className="erp-badge badge-slate">{m.on_leave}</span></td>
+                      <td><span className="mgr-badge mgr-badge-emerald">{m.present}</span></td>
+                      <td><span className="mgr-badge mgr-badge-gold">{m.late}</span></td>
+                      <td><span className="mgr-badge mgr-badge-sage">{m.half_day}</span></td>
+                      <td><span className="mgr-badge mgr-badge-terracotta">{m.absent}</span></td>
+                      <td><span className="mgr-badge mgr-badge-sage">{m.on_leave}</span></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          </div>
+          </MgrEditorialCard>
         )}
 
-        <Modal open={empModal} onClose={() => setEmpModal(false)} title="Add Employee">
+        <MgrModal open={empModal} onClose={() => setEmpModal(false)} title="Add Employee">
           <form onSubmit={saveEmployee}>
             <div className="row g-2 mb-3">
               <div className="col-6"><label className="form-label small fw-semibold">First Name</label><input className="form-control" value={empForm.first_name} onChange={(e) => setEmpForm({ ...empForm, first_name: e.target.value })} required /></div>
@@ -197,9 +217,9 @@ export default function HrAttendancePage() {
               <div className="col-6"><label className="form-label small fw-semibold">Salary ({sym})</label><input type="number" className="form-control" value={empForm.salary} onChange={(e) => setEmpForm({ ...empForm, salary: e.target.value })} required /></div>
               <div className="col-6"><label className="form-label small fw-semibold">Salary Type</label><select className="form-select" value={empForm.salary_type} onChange={(e) => setEmpForm({ ...empForm, salary_type: e.target.value })}><option value="monthly">Monthly</option><option value="hourly">Hourly</option><option value="daily">Daily</option></select></div>
             </div>
-            <button type="submit" className="btn btn-erp-primary">Create Employee</button>
+            <button type="submit" className="btn mgr-btn-primary">Create Employee</button>
           </form>
-        </Modal>
+        </MgrModal>
       </MotionPage>
     </ManagerLayout>
   );

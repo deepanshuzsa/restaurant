@@ -234,7 +234,7 @@
   z-index: 0;
 }
 
-.sa-nav-link > * {
+.sa-nav-link > :not(.sa-nav-active-pill) {
   position: relative;
   z-index: 1;
 }

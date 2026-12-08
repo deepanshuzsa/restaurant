@@ -4,18 +4,20 @@ import api from '../../api/client';
 import { useToast } from '../../contexts/ToastContext';
 import { formatDate, getApiError } from '../../utils/format';
 import ManagerLayout from './ManagerLayout';
-import PageHeader from '../../components/common/PageHeader';
 import StatusBadge from '../../components/common/StatusBadge';
-import StatCard from '../../components/common/StatCard';
-import DataTable from '../../components/common/DataTable';
-import Modal from '../../components/common/Modal';
 import { MotionPage } from '../../components/common/MotionPrimitives';
+import {
+  Mgr3DStatCard,
+  MgrDataTable,
+  MgrModal,
+  MgrPageHeader,
+} from './components/MgrWidgets';
 
 const TABLE_ACCENT = {
-  available: '#16A36A',
-  occupied: '#C6A15B',
-  reserved: '#E6A23C',
-  maintenance: '#6B7280',
+  available: '#21866A',
+  occupied: '#D8B56D',
+  reserved: '#D77B5B',
+  maintenance: '#53636A',
 };
 
 export default function TablesReservationsPage() {
@@ -97,21 +99,34 @@ export default function TablesReservationsPage() {
   const totalSeats = tables.reduce((acc, t) => acc + Number(t.seating_capacity || 0), 0);
 
   const resCols = [
-    { header: 'Code', accessor: 'reservation_code', render: (r) => <span className="font-mono fw-semibold">{r.reservation_code}</span> },
-    { header: 'Guest', accessor: 'customer_name', render: (r) => <div><div className="fw-semibold">{r.customer_name}</div><div className="small text-muted">{r.customer_phone}</div></div> },
+    { header: 'Code', accessor: 'reservation_code', sortable: true, render: (r) => <span className="font-mono fw-bold">{r.reservation_code}</span> },
+    {
+      header: 'Guest',
+      accessor: 'customer_name',
+      render: (r) => (
+        <div>
+          <div className="fw-semibold">{r.customer_name}</div>
+          <div className="small" style={{ color: 'var(--mgr-text-muted)' }}>{r.customer_phone}</div>
+        </div>
+      ),
+    },
     { header: 'Date & Time', render: (r) => `${formatDate(r.reservation_date)} • ${r.reservation_time?.slice(0, 5)}` },
-    { header: 'Guests', accessor: 'guest_count', render: (r) => <span className="erp-badge badge-slate">{r.guest_count} guests</span> },
+    { header: 'Guests', accessor: 'guest_count', render: (r) => <span className="mgr-badge mgr-badge-sage">{r.guest_count} guests</span> },
     { header: 'Table', render: (r) => r.table?.table_number || 'Unassigned' },
     { header: 'Status', render: (r) => <StatusBadge status={r.status} /> },
     {
       header: 'Actions',
       render: (r) => (
-        <div className="d-flex gap-1">
+        <div className="d-flex gap-1.5">
           {r.status !== 'seated' && r.status !== 'completed' && (
-            <button type="button" className="btn btn-sm btn-outline-success" onClick={() => updateResStatus(r, 'seated')}>Seat</button>
+            <button type="button" className="btn btn-sm mgr-btn-primary py-1 px-2.5" style={{ fontSize: '0.75rem' }} onClick={() => updateResStatus(r, 'seated')}>
+              Seat
+            </button>
           )}
           {r.status !== 'cancelled' && r.status !== 'completed' && (
-            <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => updateResStatus(r, 'cancelled')}>Cancel</button>
+            <button type="button" className="btn btn-sm btn-outline-danger py-1 px-2.5" style={{ borderRadius: 10, fontSize: '0.75rem' }} onClick={() => updateResStatus(r, 'cancelled')}>
+              Cancel
+            </button>
           )}
         </div>
       ),
@@ -121,16 +136,16 @@ export default function TablesReservationsPage() {
   return (
     <ManagerLayout>
       <MotionPage>
-        <PageHeader
+        <MgrPageHeader
           title="Tables & Reservations"
           subtitle="Live dining floor table statuses and guest reservation scheduling."
           breadcrumbs={[{ label: 'Manager', to: '/manager/dashboard' }, { label: 'Tables & Reservations' }]}
           actions={
             <div className="d-flex gap-2">
-              <button type="button" className="btn btn-erp-ghost btn-sm d-flex align-items-center gap-1.5" onClick={() => setTableModal(true)}>
+              <button type="button" className="btn mgr-btn-ghost btn-sm d-inline-flex align-items-center gap-1.5" onClick={() => setTableModal(true)}>
                 <Plus size={15} /> Add Table
               </button>
-              <button type="button" className="btn btn-erp-primary btn-sm d-flex align-items-center gap-1.5" onClick={() => setResModal(true)}>
+              <button type="button" className="btn mgr-btn-primary btn-sm d-inline-flex align-items-center gap-1.5" onClick={() => setResModal(true)}>
                 <CalendarPlus size={15} /> New Reservation
               </button>
             </div>
@@ -139,30 +154,30 @@ export default function TablesReservationsPage() {
 
         <div className="row g-3 mb-4">
           <div className="col-6 col-md-3">
-            <StatCard variant="compact" title="Total Tables" value={tables.length} icon={Grid2x2} subtitle={`${totalSeats} total seats`} />
+            <Mgr3DStatCard loading={loading} theme="forest" title="Total Tables" numericValue={tables.length} icon={Grid2x2} subtitle={`${totalSeats} total seats`} />
           </div>
           <div className="col-6 col-md-3">
-            <StatCard variant="compact" title="Available Now" value={availCount} icon={CheckCircle2} accentColor="#16A36A" subtitle="Ready to seat" />
+            <Mgr3DStatCard loading={loading} theme="sage" title="Available Now" numericValue={availCount} icon={CheckCircle2} subtitle="Ready to seat" />
           </div>
           <div className="col-6 col-md-3">
-            <StatCard variant="compact" title="Occupied" value={occCount} icon={Users} accentColor="#C6A15B" subtitle="Active dining" />
+            <Mgr3DStatCard loading={loading} theme="gold" title="Occupied" numericValue={occCount} icon={Users} subtitle="Active dining" />
           </div>
           <div className="col-6 col-md-3">
-            <StatCard variant="compact" title="Reservations" value={reservations.length} icon={CalendarClock} subtitle="Scheduled bookings" />
+            <Mgr3DStatCard loading={loading} theme="ivory" title="Reservations" numericValue={reservations.length} icon={CalendarClock} subtitle="Scheduled bookings" />
           </div>
         </div>
 
         <div className="d-flex gap-2 mb-3">
           <button
             type="button"
-            className={`btn btn-sm fw-semibold ${tab === 'tables' ? 'btn-erp-primary' : 'btn-erp-ghost'}`}
+            className={`mgr-filter-pill ${tab === 'tables' ? 'active' : ''}`}
             onClick={() => setTab('tables')}
           >
             Floor Overview ({tables.length})
           </button>
           <button
             type="button"
-            className={`btn btn-sm fw-semibold ${tab === 'reservations' ? 'btn-erp-primary' : 'btn-erp-ghost'}`}
+            className={`mgr-filter-pill ${tab === 'reservations' ? 'active' : ''}`}
             onClick={() => setTab('reservations')}
           >
             Reservations ({reservations.length})
@@ -172,12 +187,12 @@ export default function TablesReservationsPage() {
         {tab === 'tables' ? (
           <div className="row g-3">
             {tables.map((t) => {
-              const accent = TABLE_ACCENT[t.status] || '#6B7280';
+              const accent = TABLE_ACCENT[t.status] || '#53636A';
               return (
                 <div key={t.id} className="col-6 col-md-4 col-lg-3">
                   <div
-                    className="erp-card erp-card-hover p-3 h-100 d-flex flex-column justify-content-between"
-                    style={{ borderTop: `4px solid ${accent}` }}
+                    className="mgr-card p-3.5 h-100 d-flex flex-column justify-content-between"
+                    style={{ borderTop: `5px solid ${accent}` }}
                   >
                     <div>
                       <div className="d-flex justify-content-between align-items-center mb-2">
@@ -185,20 +200,20 @@ export default function TablesReservationsPage() {
                         <StatusBadge status={t.status} />
                       </div>
                       <div className="small fw-semibold">{t.name || t.location}</div>
-                      <div className="small mt-1 d-flex align-items-center gap-2" style={{ color: 'var(--text-muted)' }}>
+                      <div className="small mt-1 d-flex align-items-center gap-2" style={{ color: 'var(--mgr-text-muted)' }}>
                         <span className="d-inline-flex align-items-center gap-1"><Users size={13} /> {t.seating_capacity} Seats</span>
                         <span>•</span>
                         <span className="d-inline-flex align-items-center gap-1"><MapPin size={13} /> {t.location}</span>
                       </div>
                     </div>
-                    <div className="mt-3 pt-2 border-top d-flex gap-1 flex-wrap" style={{ borderColor: 'var(--border-subtle)' }}>
+                    <div className="mt-3 pt-2 border-top d-flex gap-1 flex-wrap" style={{ borderColor: 'var(--mgr-border-subtle)' }}>
                       {['available', 'occupied', 'reserved'].map((st) => (
                         <button
                           key={st}
                           type="button"
                           disabled={t.status === st}
-                          className={`btn btn-sm text-capitalize flex-grow-1 ${t.status === st ? 'btn-erp-primary' : 'btn-erp-ghost'}`}
-                          style={{ fontSize: '0.72rem' }}
+                          className={`btn btn-sm text-capitalize flex-grow-1 ${t.status === st ? 'mgr-btn-primary' : 'mgr-btn-ghost'}`}
+                          style={{ fontSize: '0.72rem', padding: '0.32rem 0.45rem' }}
                           onClick={() => changeTableStatus(t, st)}
                         >
                           {st}
@@ -211,10 +226,10 @@ export default function TablesReservationsPage() {
             })}
           </div>
         ) : (
-          <DataTable columns={resCols} data={reservations} loading={loading} searchPlaceholder="Search reservations..." />
+          <MgrDataTable columns={resCols} data={reservations} loading={loading} searchPlaceholder="Search reservations..." />
         )}
 
-        <Modal open={tableModal} onClose={() => setTableModal(false)} title="Add Restaurant Table">
+        <MgrModal open={tableModal} onClose={() => setTableModal(false)} title="Add Restaurant Table">
           <form onSubmit={saveTable}>
             <div className="row g-2 mb-3">
               <div className="col-6">
@@ -234,11 +249,11 @@ export default function TablesReservationsPage() {
               <label className="form-label small fw-semibold">Location</label>
               <input className="form-control" value={tableForm.location} onChange={(e) => setTableForm({ ...tableForm, location: e.target.value })} required />
             </div>
-            <button type="submit" className="btn btn-erp-primary">Save Table</button>
+            <button type="submit" className="btn mgr-btn-primary">Save Table</button>
           </form>
-        </Modal>
+        </MgrModal>
 
-        <Modal open={resModal} onClose={() => setResModal(false)} title="New Table Reservation">
+        <MgrModal open={resModal} onClose={() => setResModal(false)} title="New Table Reservation">
           <form onSubmit={saveReservation}>
             <div className="row g-2 mb-3">
               <div className="col-md-6">
@@ -273,9 +288,9 @@ export default function TablesReservationsPage() {
                 <textarea className="form-control" rows={2} value={resForm.special_requests} onChange={(e) => setResForm({ ...resForm, special_requests: e.target.value })} />
               </div>
             </div>
-            <button type="submit" className="btn btn-erp-primary">Confirm Reservation</button>
+            <button type="submit" className="btn mgr-btn-primary">Confirm Reservation</button>
           </form>
-        </Modal>
+        </MgrModal>
       </MotionPage>
     </ManagerLayout>
   );

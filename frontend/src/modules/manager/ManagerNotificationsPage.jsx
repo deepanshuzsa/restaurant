@@ -4,11 +4,14 @@ import api from '../../api/client';
 import { useToast } from '../../contexts/ToastContext';
 import { formatDateTime, getApiError } from '../../utils/format';
 import ManagerLayout from './ManagerLayout';
-import PageHeader from '../../components/common/PageHeader';
-import StatCard from '../../components/common/StatCard';
-import DataTable from '../../components/common/DataTable';
-import ConfirmDialog from '../../components/common/ConfirmDialog';
 import { MotionPage } from '../../components/common/MotionPrimitives';
+import {
+  Mgr3DStatCard,
+  MgrConfirmDialog,
+  MgrDataTable,
+  MgrEditorialCard,
+  MgrPageHeader,
+} from './components/MgrWidgets';
 
 const TARGET_TYPES = [
   { key: 'all', label: 'All Staff', icon: Globe },
@@ -24,11 +27,11 @@ const ROLE_OPTIONS = [
 ];
 
 const TYPE_OPTIONS = [
-  { key: 'announcement', label: 'Announcement', badge: 'badge-gold' },
-  { key: 'info', label: 'Info', badge: 'badge-info' },
-  { key: 'success', label: 'Success', badge: 'badge-success' },
-  { key: 'warning', label: 'Warning', badge: 'badge-warning' },
-  { key: 'urgent', label: 'Urgent', badge: 'badge-danger' },
+  { key: 'announcement', label: 'Announcement', badge: 'mgr-badge-gold' },
+  { key: 'info', label: 'Info', badge: 'mgr-badge-sage' },
+  { key: 'success', label: 'Success', badge: 'mgr-badge-emerald' },
+  { key: 'warning', label: 'Warning', badge: 'mgr-badge-gold' },
+  { key: 'urgent', label: 'Urgent', badge: 'mgr-badge-terracotta' },
 ];
 
 export default function ManagerNotificationsPage() {
@@ -117,7 +120,7 @@ export default function ManagerNotificationsPage() {
 
   const getTypeBadge = (type) => {
     const opt = TYPE_OPTIONS.find((t) => t.key === type) || TYPE_OPTIONS[0];
-    return <span className={`erp-badge ${opt.badge} text-capitalize`}>{opt.label}</span>;
+    return <span className={`mgr-badge ${opt.badge} text-capitalize`}>{opt.label}</span>;
   };
 
   const columns = [
@@ -128,22 +131,18 @@ export default function ManagerNotificationsPage() {
       render: (r) => (
         <div style={{ maxWidth: 320 }}>
           <div className="fw-semibold">{r.title}</div>
-          <div className="small text-truncate" style={{ color: 'var(--text-muted)', fontSize: '0.76rem' }}>
+          <div className="small text-truncate" style={{ color: 'var(--mgr-text-muted)', fontSize: '0.76rem' }}>
             {r.message}
           </div>
         </div>
       ),
     },
-    {
-      header: 'Type',
-      accessor: 'type',
-      render: (r) => getTypeBadge(r.type),
-    },
+    { header: 'Type', accessor: 'type', render: (r) => getTypeBadge(r.type) },
     {
       header: 'Target Audience',
       accessor: (r) => getTargetLabel(r),
       render: (r) => (
-        <span className="erp-badge badge-gold d-inline-flex align-items-center gap-1">
+        <span className="mgr-badge mgr-badge-sage d-inline-flex align-items-center gap-1">
           {r.user_id ? <User size={12} /> : r.role_slug ? <Users size={12} /> : <Globe size={12} />}
           {getTargetLabel(r)}
         </span>
@@ -153,7 +152,7 @@ export default function ManagerNotificationsPage() {
       header: 'Status',
       accessor: 'is_read',
       render: (r) => (
-        <span className={`erp-badge ${r.is_read ? 'badge-success' : 'badge-warning'}`}>
+        <span className={`mgr-badge ${r.is_read ? 'mgr-badge-emerald' : 'mgr-badge-gold'}`}>
           {r.is_read ? 'Read' : 'Unread'}
         </span>
       ),
@@ -162,17 +161,12 @@ export default function ManagerNotificationsPage() {
       header: 'Dispatched',
       accessor: 'created_at',
       sortable: true,
-      render: (r) => <span className="small font-mono text-muted">{formatDateTime(r.created_at)}</span>,
+      render: (r) => <span className="small font-mono" style={{ color: 'var(--mgr-text-muted)' }}>{formatDateTime(r.created_at)}</span>,
     },
     {
       header: 'Action',
       render: (r) => (
-        <button
-          type="button"
-          className="btn btn-sm btn-erp-ghost px-2 text-danger"
-          onClick={() => setConfirmDelete(r)}
-          title="Delete notification"
-        >
+        <button type="button" className="mgr-icon-btn" style={{ width: 32, height: 32, color: '#C25838' }} onClick={() => setConfirmDelete(r)} title="Delete notification">
           <Trash2 size={14} />
         </button>
       ),
@@ -182,7 +176,7 @@ export default function ManagerNotificationsPage() {
   return (
     <ManagerLayout>
       <MotionPage>
-        <PageHeader
+        <MgrPageHeader
           title="Staff Notifications"
           subtitle="Send announcements, shift updates, and urgent operational alerts to POS, Kitchen, or staff."
           breadcrumbs={[{ label: 'Manager', to: '/manager/dashboard' }, { label: 'Notifications' }]}
@@ -190,24 +184,19 @@ export default function ManagerNotificationsPage() {
 
         <div className="row g-3 mb-4">
           <div className="col-md-4">
-            <StatCard variant="compact" loading={loading} title="Total Dispatched" value={stats.total} icon={Bell} subtitle="All notifications" />
+            <Mgr3DStatCard loading={loading} theme="forest" title="Total Dispatched" numericValue={stats.total} icon={Bell} subtitle="All notifications" />
           </div>
           <div className="col-md-4">
-            <StatCard variant="compact" loading={loading} title="Pending Unread" value={stats.unread} icon={BellRing} accentColor="#E6A23C" subtitle="Awaiting read" />
+            <Mgr3DStatCard loading={loading} theme="gold" title="Pending Unread" numericValue={stats.unread} icon={BellRing} subtitle="Awaiting read" />
           </div>
           <div className="col-md-4">
-            <StatCard variant="compact" loading={loading} title="Global Broadcasts" value={stats.broadcasts} icon={Megaphone} accentColor="#087F5B" subtitle="Sent to all staff" />
+            <Mgr3DStatCard loading={loading} theme="sage" title="Global Broadcasts" numericValue={stats.broadcasts} icon={Megaphone} subtitle="Sent to all staff" />
           </div>
         </div>
 
         <div className="row g-3">
           <div className="col-xl-5">
-            <div className="erp-card p-3 p-md-4 h-100">
-              <div className="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom" style={{ borderColor: 'var(--border-subtle)' }}>
-                <Send size={17} style={{ color: 'var(--panel-accent)' }} />
-                <h6 className="fw-bold font-display mb-0">Compose Staff Notification</h6>
-              </div>
-
+            <MgrEditorialCard title="Compose Staff Notification" subtitle="Delivered instantly to recipient bells" icon={Send} iconColor="#21866A">
               <form onSubmit={handleSend}>
                 <div className="mb-3">
                   <label className="form-label small fw-semibold">Target Audience</label>
@@ -218,7 +207,7 @@ export default function ManagerNotificationsPage() {
                         <button
                           key={t.key}
                           type="button"
-                          className={`erp-filter-pill d-inline-flex align-items-center gap-1.5 ${form.target_type === t.key ? 'active' : ''}`}
+                          className={`mgr-filter-pill d-inline-flex align-items-center gap-1.5 ${form.target_type === t.key ? 'active' : ''}`}
                           onClick={() => setForm({ ...form, target_type: t.key })}
                         >
                           <TIcon size={13} /> {t.label}
@@ -231,16 +220,8 @@ export default function ManagerNotificationsPage() {
                 {form.target_type === 'role' && (
                   <div className="mb-3">
                     <label className="form-label small fw-semibold">Target Panel / Role</label>
-                    <select
-                      className="form-select"
-                      value={form.role_slug}
-                      onChange={(e) => setForm({ ...form, role_slug: e.target.value })}
-                    >
-                      {ROLE_OPTIONS.map((ro) => (
-                        <option key={ro.slug} value={ro.slug}>
-                          {ro.label}
-                        </option>
-                      ))}
+                    <select className="form-select" value={form.role_slug} onChange={(e) => setForm({ ...form, role_slug: e.target.value })}>
+                      {ROLE_OPTIONS.map((ro) => <option key={ro.slug} value={ro.slug}>{ro.label}</option>)}
                     </select>
                   </div>
                 )}
@@ -248,85 +229,42 @@ export default function ManagerNotificationsPage() {
                 {form.target_type === 'user' && (
                   <div className="mb-3">
                     <label className="form-label small fw-semibold">Staff Member</label>
-                    <select
-                      className="form-select"
-                      value={form.user_id}
-                      onChange={(e) => setForm({ ...form, user_id: e.target.value })}
-                      required
-                    >
-                      {users.map((u) => (
-                        <option key={u.id} value={u.id}>
-                          {u.name} ({u.roles?.[0]?.name || u.email})
-                        </option>
-                      ))}
+                    <select className="form-select" value={form.user_id} onChange={(e) => setForm({ ...form, user_id: e.target.value })} required>
+                      {users.map((u) => <option key={u.id} value={u.id}>{u.name} ({u.roles?.[0]?.name || u.email})</option>)}
                     </select>
                   </div>
                 )}
 
                 <div className="mb-3">
                   <label className="form-label small fw-semibold">Priority / Type</label>
-                  <select
-                    className="form-select"
-                    value={form.type}
-                    onChange={(e) => setForm({ ...form, type: e.target.value })}
-                  >
-                    {TYPE_OPTIONS.map((opt) => (
-                      <option key={opt.key} value={opt.key}>
-                        {opt.label}
-                      </option>
-                    ))}
+                  <select className="form-select" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
+                    {TYPE_OPTIONS.map((opt) => <option key={opt.key} value={opt.key}>{opt.label}</option>)}
                   </select>
                 </div>
 
                 <div className="mb-3">
                   <label className="form-label small fw-semibold">Title</label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    placeholder="e.g. Today's Special Sold Out"
-                    maxLength={150}
-                    value={form.title}
-                    onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    required
-                  />
+                  <input type="text" className="form-control" placeholder="e.g. Today's Special Sold Out" maxLength={150} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
                 </div>
 
                 <div className="mb-3">
                   <label className="form-label small fw-semibold">Message</label>
-                  <textarea
-                    className="form-control"
-                    rows={3}
-                    placeholder="Write message for staff..."
-                    maxLength={1000}
-                    value={form.message}
-                    onChange={(e) => setForm({ ...form, message: e.target.value })}
-                    required
-                  />
+                  <textarea className="form-control" rows={3} placeholder="Write message for staff..." maxLength={1000} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} required />
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={sending}
-                  className="btn btn-erp-primary w-100 d-inline-flex align-items-center justify-content-center gap-2"
-                >
+                <button type="submit" disabled={sending} className="btn mgr-btn-primary w-100 d-inline-flex align-items-center justify-content-center gap-2">
                   <Send size={15} /> {sending ? 'Sending...' : 'Send Notification'}
                 </button>
               </form>
-            </div>
+            </MgrEditorialCard>
           </div>
 
           <div className="col-xl-7">
-            <DataTable
-              columns={columns}
-              data={notifications}
-              loading={loading}
-              searchPlaceholder="Search notifications..."
-              pageSize={8}
-            />
+            <MgrDataTable columns={columns} data={notifications} loading={loading} searchPlaceholder="Search notifications..." pageSize={8} />
           </div>
         </div>
 
-        <ConfirmDialog
+        <MgrConfirmDialog
           open={Boolean(confirmDelete)}
           onClose={() => setConfirmDelete(null)}
           onConfirm={handleDelete}

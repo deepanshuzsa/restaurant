@@ -5,12 +5,15 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { formatCurrency, formatDateTime, getApiError } from '../../utils/format';
 import ManagerLayout from './ManagerLayout';
-import PageHeader from '../../components/common/PageHeader';
-import DataTable from '../../components/common/DataTable';
 import StatusBadge from '../../components/common/StatusBadge';
-import StatCard from '../../components/common/StatCard';
-import Modal from '../../components/common/Modal';
 import { MotionPage } from '../../components/common/MotionPrimitives';
+import {
+  Mgr3DStatCard,
+  MgrDataTable,
+  MgrEditorialCard,
+  MgrModal,
+  MgrPageHeader,
+} from './components/MgrWidgets';
 
 export default function InventoryRecipesPage() {
   const { settings } = useAuth();
@@ -96,7 +99,17 @@ export default function InventoryRecipesPage() {
 
   const stockCols = [
     { header: 'SKU', accessor: 'sku', render: (r) => <span className="font-mono small">{r.sku}</span> },
-    { header: 'Ingredient / Item', accessor: 'name', sortable: true, render: (r) => <div><div className="fw-semibold">{r.name}</div><div className="small text-muted">{r.category?.name}</div></div> },
+    {
+      header: 'Ingredient / Item',
+      accessor: 'name',
+      sortable: true,
+      render: (r) => (
+        <div>
+          <div className="fw-semibold">{r.name}</div>
+          <div className="small" style={{ color: 'var(--mgr-text-muted)' }}>{r.category?.name}</div>
+        </div>
+      ),
+    },
     {
       header: 'Stock Level',
       accessor: 'current_stock',
@@ -106,20 +119,13 @@ export default function InventoryRecipesPage() {
         const isLow = cur <= Number(r.minimum_stock || 0);
         const pct = Math.min(100, Math.round((cur / (min * 2)) * 100));
         return (
-          <div style={{ minWidth: 130 }}>
+          <div style={{ minWidth: 135 }}>
             <div className="d-flex justify-content-between small mb-1">
               <span className="fw-bold font-mono">{r.current_stock} {r.unit}</span>
-              <span className="text-muted" style={{ fontSize: '0.7rem' }}>Min {r.minimum_stock}</span>
+              <span style={{ fontSize: '0.7rem', color: 'var(--mgr-text-muted)' }}>Min {r.minimum_stock}</span>
             </div>
-            <div className="progress" style={{ height: 5, backgroundColor: 'var(--border-subtle)', borderRadius: 999 }}>
-              <div
-                className="progress-bar"
-                style={{
-                  width: `${pct}%`,
-                  backgroundColor: isLow ? '#DC4545' : '#087F5B',
-                  borderRadius: 999,
-                }}
-              />
+            <div className="rounded-pill overflow-hidden" style={{ height: 5, background: 'var(--mgr-border)' }}>
+              <div className="h-100 rounded-pill" style={{ width: `${pct}%`, background: isLow ? '#D77B5B' : '#21866A' }} />
             </div>
           </div>
         );
@@ -137,7 +143,7 @@ export default function InventoryRecipesPage() {
       render: (r) => (
         <button
           type="button"
-          className="btn btn-sm btn-erp-ghost d-inline-flex align-items-center gap-1"
+          className="btn btn-sm mgr-btn-ghost d-inline-flex align-items-center gap-1"
           onClick={() => {
             setAdjustModal(r);
             setAdjustForm({ type: 'stock_in', quantity: 1, notes: '' });
@@ -150,7 +156,7 @@ export default function InventoryRecipesPage() {
   ];
 
   const txCols = [
-    { header: 'Date', render: (r) => <span className="small text-muted">{formatDateTime(r.created_at)}</span> },
+    { header: 'Date', render: (r) => <span className="small" style={{ color: 'var(--mgr-text-muted)' }}>{formatDateTime(r.created_at)}</span> },
     { header: 'Item', render: (r) => <span className="fw-semibold">{r.item?.name}</span> },
     { header: 'Type', render: (r) => <StatusBadge status={r.type === 'stock_in' || r.type === 'purchase' ? 'active' : 'warning'} label={r.type} /> },
     { header: 'Qty', render: (r) => <span className="font-mono">{r.quantity} {r.item?.unit || ''}</span> },
@@ -161,7 +167,7 @@ export default function InventoryRecipesPage() {
   return (
     <ManagerLayout>
       <MotionPage>
-        <PageHeader
+        <MgrPageHeader
           title="Inventory & Recipe Costing"
           subtitle="Track raw ingredients, low-stock alerts, stock movements, and dish recipes."
           breadcrumbs={[{ label: 'Manager', to: '/manager/dashboard' }, { label: 'Inventory & Recipes' }]}
@@ -169,7 +175,7 @@ export default function InventoryRecipesPage() {
             <div className="d-flex gap-2 flex-wrap">
               <button
                 type="button"
-                className="btn btn-erp-ghost btn-sm d-flex align-items-center gap-1.5"
+                className="btn mgr-btn-ghost btn-sm d-inline-flex align-items-center gap-1.5"
                 onClick={() => {
                   setRecipeForm({
                     menu_item_id: menuItems[0]?.id || '',
@@ -185,7 +191,7 @@ export default function InventoryRecipesPage() {
               </button>
               <button
                 type="button"
-                className="btn btn-erp-primary btn-sm d-flex align-items-center gap-1.5"
+                className="btn mgr-btn-primary btn-sm d-inline-flex align-items-center gap-1.5"
                 onClick={() => {
                   setItemForm({ inventory_category_id: categories[0]?.id || '', name: '', sku: '', unit: 'kg', current_stock: 0, minimum_stock: 5, unit_cost: 0 });
                   setItemModal(true);
@@ -199,54 +205,53 @@ export default function InventoryRecipesPage() {
 
         <div className="row g-3 mb-4">
           <div className="col-6 col-md-3">
-            <StatCard variant="compact" title="Stock Items" value={items.length} icon={Boxes} subtitle="Tracked SKUs" />
+            <Mgr3DStatCard loading={loading} theme="forest" title="Stock Items" numericValue={items.length} icon={Boxes} subtitle="Tracked SKUs" />
           </div>
           <div className="col-6 col-md-3">
-            <StatCard variant="compact" title="Healthy Stock" value={items.length - lowStockCount} icon={CheckCircle2} accentColor="#16A36A" subtitle="Above minimum" />
+            <Mgr3DStatCard loading={loading} theme="sage" title="Healthy Stock" numericValue={Math.max(0, items.length - lowStockCount)} icon={CheckCircle2} subtitle="Above minimum" />
           </div>
           <div className="col-6 col-md-3">
-            <StatCard variant="compact" title="Low Stock Alerts" value={lowStockCount} icon={AlertTriangle} accentColor="#DC4545" subtitle="Needs reorder" />
+            <Mgr3DStatCard loading={loading} theme="terracotta" title="Low Stock Alerts" numericValue={lowStockCount} icon={AlertTriangle} subtitle="Needs reorder" />
           </div>
           <div className="col-6 col-md-3">
-            <StatCard variant="compact" title="Configured Recipes" value={recipes.length} icon={BookOpen} subtitle="Costed dishes" />
+            <Mgr3DStatCard loading={loading} theme="gold" title="Configured Recipes" numericValue={recipes.length} icon={BookOpen} subtitle="Costed dishes" />
           </div>
         </div>
 
         <div className="d-flex gap-2 mb-3 flex-wrap">
-          <button type="button" className={`btn btn-sm fw-semibold ${tab === 'stock' ? 'btn-erp-primary' : 'btn-erp-ghost'}`} onClick={() => setTab('stock')}>Stock Items ({items.length})</button>
-          <button type="button" className={`btn btn-sm fw-semibold ${tab === 'recipes' ? 'btn-erp-primary' : 'btn-erp-ghost'}`} onClick={() => setTab('recipes')}>Recipes ({recipes.length})</button>
-          <button type="button" className={`btn btn-sm fw-semibold ${tab === 'history' ? 'btn-erp-primary' : 'btn-erp-ghost'}`} onClick={() => setTab('history')}>Stock History</button>
+          <button type="button" className={`mgr-filter-pill ${tab === 'stock' ? 'active' : ''}`} onClick={() => setTab('stock')}>Stock Items ({items.length})</button>
+          <button type="button" className={`mgr-filter-pill ${tab === 'recipes' ? 'active' : ''}`} onClick={() => setTab('recipes')}>Recipes ({recipes.length})</button>
+          <button type="button" className={`mgr-filter-pill ${tab === 'history' ? 'active' : ''}`} onClick={() => setTab('history')}>Stock History</button>
         </div>
 
-        {tab === 'stock' && <DataTable columns={stockCols} data={items} loading={loading} />}
-        {tab === 'history' && <DataTable columns={txCols} data={transactions} loading={loading} />}
+        {tab === 'stock' && <MgrDataTable columns={stockCols} data={items} loading={loading} />}
+        {tab === 'history' && <MgrDataTable columns={txCols} data={transactions} loading={loading} />}
         {tab === 'recipes' && (
           <div className="row g-3">
             {recipes.map((rec) => (
               <div key={rec.id} className="col-md-6 col-lg-4">
-                <div className="erp-card erp-card-hover p-3 p-md-4 h-100">
-                  <div className="d-flex justify-content-between align-items-start mb-3">
-                    <div>
-                      <h6 className="fw-bold font-display mb-0">{rec.menu_item?.name}</h6>
-                      <div className="small text-muted">Est. Cost: <strong className="font-mono">{formatCurrency(rec.estimated_cost, sym)}</strong></div>
-                    </div>
-                    <StatusBadge status={rec.auto_deduct ? 'active' : 'inactive'} label={rec.auto_deduct ? 'Auto-Deduct' : 'Manual'} />
-                  </div>
+                <MgrEditorialCard
+                  title={rec.menu_item?.name}
+                  subtitle={`Est. Cost: ${formatCurrency(rec.estimated_cost, sym)}`}
+                  icon={BookOpen}
+                  iconColor="#21866A"
+                  badge={<StatusBadge status={rec.auto_deduct ? 'active' : 'inactive'} label={rec.auto_deduct ? 'Auto-Deduct' : 'Manual'} />}
+                >
                   <div className="small">
                     {(rec.ingredients || []).map((ing) => (
-                      <div key={ing.id} className="d-flex justify-content-between py-1.5 border-bottom" style={{ borderColor: 'var(--border-subtle)' }}>
+                      <div key={ing.id} className="d-flex justify-content-between py-1.5 border-bottom" style={{ borderColor: 'var(--mgr-border-subtle)' }}>
                         <span>{ing.inventory_item?.name}</span>
                         <span className="fw-semibold font-mono">{ing.quantity} {ing.unit}</span>
                       </div>
                     ))}
                   </div>
-                </div>
+                </MgrEditorialCard>
               </div>
             ))}
           </div>
         )}
 
-        <Modal open={itemModal} onClose={() => setItemModal(false)} title="Add Inventory Item">
+        <MgrModal open={itemModal} onClose={() => setItemModal(false)} title="Add Inventory Item">
           <form onSubmit={saveItem}>
             <div className="row g-2 mb-3">
               <div className="col-md-6">
@@ -280,11 +285,11 @@ export default function InventoryRecipesPage() {
                 <input type="number" step="0.01" className="form-control" value={itemForm.unit_cost} onChange={(e) => setItemForm({ ...itemForm, unit_cost: e.target.value })} required />
               </div>
             </div>
-            <button type="submit" className="btn btn-erp-primary">Save Inventory Item</button>
+            <button type="submit" className="btn mgr-btn-primary">Save Inventory Item</button>
           </form>
-        </Modal>
+        </MgrModal>
 
-        <Modal open={Boolean(adjustModal)} onClose={() => setAdjustModal(null)} title={`Adjust Stock: ${adjustModal?.name}`}>
+        <MgrModal open={Boolean(adjustModal)} onClose={() => setAdjustModal(null)} title={`Adjust Stock: ${adjustModal?.name}`}>
           <form onSubmit={saveAdjust}>
             <div className="mb-3">
               <label className="form-label small fw-semibold">Transaction Type</label>
@@ -303,11 +308,11 @@ export default function InventoryRecipesPage() {
               <label className="form-label small fw-semibold">Notes</label>
               <input className="form-control" value={adjustForm.notes} onChange={(e) => setAdjustForm({ ...adjustForm, notes: e.target.value })} />
             </div>
-            <button type="submit" className="btn btn-erp-primary">Apply Adjustment</button>
+            <button type="submit" className="btn mgr-btn-primary">Apply Adjustment</button>
           </form>
-        </Modal>
+        </MgrModal>
 
-        <Modal open={recipeModal} onClose={() => setRecipeModal(false)} title="Configure Dish Recipe" size="lg">
+        <MgrModal open={recipeModal} onClose={() => setRecipeModal(false)} title="Configure Dish Recipe" size="lg">
           <form onSubmit={saveRecipe}>
             <div className="row g-2 mb-3">
               <div className="col-md-8">
@@ -327,7 +332,7 @@ export default function InventoryRecipesPage() {
             <div className="mb-3">
               <div className="d-flex justify-content-between align-items-center mb-2">
                 <span className="small fw-semibold">Ingredients</span>
-                <button type="button" className="btn btn-sm btn-erp-ghost" onClick={() => setRecipeForm({ ...recipeForm, ingredients: [...recipeForm.ingredients, { inventory_item_id: items[0]?.id || '', quantity: 0.1, unit: 'kg' }] })}>+ Add Ingredient</button>
+                <button type="button" className="btn btn-sm mgr-btn-ghost" onClick={() => setRecipeForm({ ...recipeForm, ingredients: [...recipeForm.ingredients, { inventory_item_id: items[0]?.id || '', quantity: 0.1, unit: 'kg' }] })}>+ Add Ingredient</button>
               </div>
               {recipeForm.ingredients.map((ing, idx) => (
                 <div key={idx} className="row g-2 mb-2">
@@ -360,9 +365,9 @@ export default function InventoryRecipesPage() {
                 </div>
               ))}
             </div>
-            <button type="submit" className="btn btn-erp-primary">Save Recipe</button>
+            <button type="submit" className="btn mgr-btn-primary">Save Recipe</button>
           </form>
-        </Modal>
+        </MgrModal>
       </MotionPage>
     </ManagerLayout>
   );

@@ -5,13 +5,15 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { formatCurrency, getApiError } from '../../utils/format';
 import ManagerLayout from './ManagerLayout';
-import PageHeader from '../../components/common/PageHeader';
-import DataTable from '../../components/common/DataTable';
 import StatusBadge from '../../components/common/StatusBadge';
-import StatCard from '../../components/common/StatCard';
-import Modal from '../../components/common/Modal';
-import ConfirmDialog from '../../components/common/ConfirmDialog';
 import { MotionPage } from '../../components/common/MotionPrimitives';
+import {
+  Mgr3DStatCard,
+  MgrConfirmDialog,
+  MgrDataTable,
+  MgrModal,
+  MgrPageHeader,
+} from './components/MgrWidgets';
 
 export default function MenuPage() {
   const { settings } = useAuth();
@@ -159,29 +161,29 @@ export default function MenuPage() {
       render: (r) => (
         <div className="d-flex align-items-center gap-2.5">
           {r.image ? (
-            <img src={r.image} alt={r.name} className="rounded-3 object-fit-cover flex-shrink-0" style={{ width: 42, height: 42 }} />
+            <img src={r.image} alt={r.name} className="rounded-3 object-fit-cover flex-shrink-0" style={{ width: 44, height: 44 }} />
           ) : (
-            <div className="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style={{ width: 42, height: 42, background: 'var(--panel-accent-soft)', color: 'var(--panel-accent)' }}>
+            <div className="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style={{ width: 44, height: 44, background: 'var(--mgr-surface-sage)', color: 'var(--mgr-emerald)' }}>
               <UtensilsCrossed size={16} />
             </div>
           )}
           <div>
             <div className="fw-semibold">{r.name}</div>
-            <div className="small" style={{ color: 'var(--text-muted)' }}>{r.category?.name}</div>
+            <div className="small" style={{ color: 'var(--mgr-text-muted)' }}>{r.category?.name}</div>
           </div>
         </div>
       ),
     },
     { header: 'Type', accessor: 'dietary_type', render: (r) => <StatusBadge status={r.dietary_type} /> },
     { header: 'Price', accessor: 'price', sortable: true, render: (r) => <span className="fw-bold font-mono">{formatCurrency(r.price, sym)}</span> },
-    { header: 'Variations', render: (r) => (r.variations?.length ? <span className="erp-badge badge-slate">{r.variations.length} sizes</span> : 'Standard') },
+    { header: 'Variations', render: (r) => (r.variations?.length ? <span className="mgr-badge mgr-badge-sage">{r.variations.length} sizes</span> : 'Standard') },
     { header: 'Status', accessor: 'is_available', render: (r) => <StatusBadge status={r.is_available ? 'active' : 'inactive'} label={r.is_available ? 'Available' : 'Out of Stock'} /> },
     {
       header: 'Actions',
       render: (r) => (
-        <div className="d-flex gap-1">
-          <button type="button" className="btn btn-sm btn-erp-ghost px-2" onClick={() => openEditItem(r)}><Edit2 size={14} /></button>
-          <button type="button" className="btn btn-sm btn-erp-ghost px-2 text-danger" onClick={() => setConfirmDeleteItem(r)}><Trash2 size={14} /></button>
+        <div className="d-flex gap-1.5">
+          <button type="button" className="mgr-icon-btn" style={{ width: 32, height: 32 }} onClick={() => openEditItem(r)}><Edit2 size={14} /></button>
+          <button type="button" className="mgr-icon-btn" style={{ width: 32, height: 32, color: '#C25838' }} onClick={() => setConfirmDeleteItem(r)}><Trash2 size={14} /></button>
         </div>
       ),
     },
@@ -190,14 +192,15 @@ export default function MenuPage() {
   const catCols = [
     { header: 'Category Name', accessor: 'name', sortable: true, render: (r) => <span className="fw-semibold">{r.name}</span> },
     { header: 'Description', accessor: 'description' },
-    { header: 'Dishes', accessor: 'menu_items_count', render: (r) => <span className="erp-badge badge-slate">{r.menu_items_count ?? 0}</span> },
+    { header: 'Dishes', accessor: 'menu_items_count', render: (r) => <span className="mgr-badge mgr-badge-gold">{r.menu_items_count ?? 0}</span> },
     { header: 'Status', render: (r) => <StatusBadge status={r.is_active ? 'active' : 'inactive'} /> },
     {
       header: 'Actions',
       render: (r) => (
         <button
           type="button"
-          className="btn btn-sm btn-erp-ghost px-2"
+          className="mgr-icon-btn"
+          style={{ width: 32, height: 32 }}
           onClick={() => {
             setEditingCat(r);
             setCatForm({ name: r.name, description: r.description || '', sort_order: r.sort_order || 0, is_active: r.is_active });
@@ -213,7 +216,7 @@ export default function MenuPage() {
   return (
     <ManagerLayout>
       <MotionPage>
-        <PageHeader
+        <MgrPageHeader
           title="Menu & Category Management"
           subtitle="Configure food categories, dishes, variations, add-ons, and live POS availability."
           breadcrumbs={[{ label: 'Manager', to: '/manager/dashboard' }, { label: 'Menu' }]}
@@ -221,7 +224,7 @@ export default function MenuPage() {
             <div className="d-flex gap-2 flex-wrap">
               <button
                 type="button"
-                className="btn btn-erp-ghost btn-sm d-flex align-items-center gap-1.5"
+                className="btn mgr-btn-ghost btn-sm d-inline-flex align-items-center gap-1.5"
                 onClick={() => {
                   setEditingCat(null);
                   setCatForm({ name: '', description: '', sort_order: 0, is_active: true });
@@ -230,7 +233,7 @@ export default function MenuPage() {
               >
                 <FolderPlus size={15} /> Add Category
               </button>
-              <button type="button" className="btn btn-erp-primary btn-sm d-flex align-items-center gap-1.5" onClick={openNewItem}>
+              <button type="button" className="btn mgr-btn-primary btn-sm d-inline-flex align-items-center gap-1.5" onClick={openNewItem}>
                 <Plus size={15} /> Add Food Item
               </button>
             </div>
@@ -239,53 +242,40 @@ export default function MenuPage() {
 
         <div className="row g-3 mb-4">
           <div className="col-6 col-md-3">
-            <StatCard variant="compact" title="Total Dishes" value={items.length} icon={UtensilsCrossed} subtitle="Menu catalog" />
+            <Mgr3DStatCard loading={loading} theme="forest" title="Total Dishes" numericValue={items.length} icon={UtensilsCrossed} subtitle="Menu catalog" />
           </div>
           <div className="col-6 col-md-3">
-            <StatCard variant="compact" title="Available" value={items.filter((i) => i.is_available).length} icon={Sparkles} accentColor="#16A36A" subtitle="Live in POS" />
+            <Mgr3DStatCard loading={loading} theme="sage" title="Available" numericValue={items.filter((i) => i.is_available).length} icon={Sparkles} subtitle="Live in POS" />
           </div>
           <div className="col-6 col-md-3">
-            <StatCard variant="compact" title="Categories" value={categories.length} icon={FolderPlus} subtitle="Menu sections" />
+            <Mgr3DStatCard loading={loading} theme="gold" title="Categories" numericValue={categories.length} icon={FolderPlus} subtitle="Menu sections" />
           </div>
           <div className="col-6 col-md-3">
-            <StatCard variant="compact" title="Add-ons" value={addons.length} icon={Plus} accentColor="#C6A15B" subtitle="Modifiers" />
+            <Mgr3DStatCard loading={loading} theme="ivory" title="Add-ons" numericValue={addons.length} icon={Plus} subtitle="Modifiers" />
           </div>
         </div>
 
         <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
           <div className="d-flex gap-2">
-            <button
-              type="button"
-              className={`btn btn-sm fw-semibold ${tab === 'items' ? 'btn-erp-primary' : 'btn-erp-ghost'}`}
-              onClick={() => setTab('items')}
-            >
+            <button type="button" className={`mgr-filter-pill ${tab === 'items' ? 'active' : ''}`} onClick={() => setTab('items')}>
               Food Items ({items.length})
             </button>
-            <button
-              type="button"
-              className={`btn btn-sm fw-semibold ${tab === 'categories' ? 'btn-erp-primary' : 'btn-erp-ghost'}`}
-              onClick={() => setTab('categories')}
-            >
+            <button type="button" className={`mgr-filter-pill ${tab === 'categories' ? 'active' : ''}`} onClick={() => setTab('categories')}>
               Categories ({categories.length})
             </button>
           </div>
 
           {tab === 'items' && (
             <div className="d-flex align-items-center gap-2">
-              <select
-                className="form-select form-select-sm"
-                style={{ width: 170 }}
-                value={catFilter}
-                onChange={(e) => setCatFilter(e.target.value)}
-              >
+              <select className="form-select form-select-sm" style={{ width: 175 }} value={catFilter} onChange={(e) => setCatFilter(e.target.value)}>
                 <option value="all">All Categories</option>
                 {categories.map((c) => <option key={c.id} value={String(c.id)}>{c.name}</option>)}
               </select>
-              <div className="btn-group btn-group-sm">
-                <button type="button" className={`btn ${viewMode === 'grid' ? 'btn-erp-primary' : 'btn-erp-ghost'}`} onClick={() => setViewMode('grid')} title="Card Grid">
+              <div className="d-inline-flex gap-1">
+                <button type="button" className={`mgr-icon-btn ${viewMode === 'grid' ? 'border-success' : ''}`} style={{ width: 34, height: 34 }} onClick={() => setViewMode('grid')} title="Card Grid">
                   <LayoutGrid size={14} />
                 </button>
-                <button type="button" className={`btn ${viewMode === 'table' ? 'btn-erp-primary' : 'btn-erp-ghost'}`} onClick={() => setViewMode('table')} title="Table View">
+                <button type="button" className={`mgr-icon-btn ${viewMode === 'table' ? 'border-success' : ''}`} style={{ width: 34, height: 34 }} onClick={() => setViewMode('table')} title="Table View">
                   <List size={14} />
                 </button>
               </div>
@@ -298,12 +288,12 @@ export default function MenuPage() {
             <div className="row g-3">
               {filteredItems.map((item) => (
                 <div key={item.id} className="col-sm-6 col-md-4 col-xl-3">
-                  <div className="erp-card erp-card-hover h-100 d-flex flex-column overflow-hidden">
-                    <div className="position-relative" style={{ height: 150, backgroundColor: 'var(--bg-surface-alt)' }}>
+                  <div className="mgr-card h-100 d-flex flex-column overflow-hidden">
+                    <div className="position-relative" style={{ height: 160, backgroundColor: 'var(--mgr-surface-ivory)' }}>
                       {item.image ? (
                         <img src={item.image} alt={item.name} className="w-100 h-100 object-fit-cover" />
                       ) : (
-                        <div className="w-100 h-100 d-flex align-items-center justify-content-center" style={{ color: 'var(--panel-accent)', opacity: 0.45 }}>
+                        <div className="w-100 h-100 d-flex align-items-center justify-content-center" style={{ color: 'var(--mgr-emerald)', opacity: 0.45 }}>
                           <UtensilsCrossed size={38} />
                         </div>
                       )}
@@ -316,29 +306,27 @@ export default function MenuPage() {
                     </div>
                     <div className="p-3 d-flex flex-column flex-grow-1 justify-content-between">
                       <div>
-                        <div className="small fw-semibold text-uppercase" style={{ color: 'var(--panel-accent)', fontSize: '0.68rem', letterSpacing: '0.06em' }}>
+                        <div className="small fw-bold text-uppercase" style={{ color: 'var(--mgr-emerald)', fontSize: '0.68rem', letterSpacing: '0.06em' }}>
                           {item.category?.name || 'Menu'}
                         </div>
                         <h6 className="fw-bold font-display mt-1 mb-1">{item.name}</h6>
                         {item.description && (
-                          <p className="small mb-2 text-truncate" style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>
+                          <p className="small mb-2 text-truncate" style={{ color: 'var(--mgr-text-muted)', fontSize: '0.78rem' }}>
                             {item.description}
                           </p>
                         )}
                       </div>
-                      <div className="pt-2 border-top d-flex align-items-center justify-content-between" style={{ borderColor: 'var(--border-subtle)' }}>
+                      <div className="pt-2 border-top d-flex align-items-center justify-content-between" style={{ borderColor: 'var(--mgr-border-subtle)' }}>
                         <div>
-                          <div className="fw-bold font-mono" style={{ color: 'var(--text-primary)' }}>
-                            {formatCurrency(item.price, sym)}
-                          </div>
-                          <div className="d-flex align-items-center gap-1" style={{ color: 'var(--text-muted)', fontSize: '0.7rem' }}>
+                          <div className="fw-bold font-mono">{formatCurrency(item.price, sym)}</div>
+                          <div className="d-flex align-items-center gap-1" style={{ color: 'var(--mgr-text-muted)', fontSize: '0.7rem' }}>
                             <Clock size={11} /> {item.prep_time_minutes || 15}m
                             {item.variations?.length > 0 && ` • ${item.variations.length} sizes`}
                           </div>
                         </div>
                         <div className="d-flex gap-1">
-                          <button type="button" className="btn btn-sm btn-erp-ghost px-2" onClick={() => openEditItem(item)}><Edit2 size={14} /></button>
-                          <button type="button" className="btn btn-sm btn-erp-ghost px-2 text-danger" onClick={() => setConfirmDeleteItem(item)}><Trash2 size={14} /></button>
+                          <button type="button" className="mgr-icon-btn" style={{ width: 32, height: 32 }} onClick={() => openEditItem(item)}><Edit2 size={14} /></button>
+                          <button type="button" className="mgr-icon-btn" style={{ width: 32, height: 32, color: '#C25838' }} onClick={() => setConfirmDeleteItem(item)}><Trash2 size={14} /></button>
                         </div>
                       </div>
                     </div>
@@ -347,14 +335,13 @@ export default function MenuPage() {
               ))}
             </div>
           ) : (
-            <DataTable columns={itemCols} data={filteredItems} loading={loading} searchPlaceholder="Search menu items..." />
+            <MgrDataTable columns={itemCols} data={filteredItems} loading={loading} searchPlaceholder="Search menu items..." />
           )
         ) : (
-          <DataTable columns={catCols} data={categories} loading={loading} searchPlaceholder="Search categories..." />
+          <MgrDataTable columns={catCols} data={categories} loading={loading} searchPlaceholder="Search categories..." />
         )}
 
-        {/* Food Item Modal */}
-        <Modal open={itemModal} onClose={() => setItemModal(false)} title={editingItem ? 'Edit Food Item' : 'Add Food Item'} size="lg">
+        <MgrModal open={itemModal} onClose={() => setItemModal(false)} title={editingItem ? 'Edit Food Item' : 'Add Food Item'} size="lg">
           <form onSubmit={saveItem}>
             <div className="row g-3 mb-3">
               <div className="col-md-6">
@@ -400,7 +387,7 @@ export default function MenuPage() {
                       src={imageFile ? URL.createObjectURL(imageFile) : editingItem.image}
                       alt="Dish preview"
                       className="rounded-3 object-fit-cover flex-shrink-0 border"
-                      style={{ width: 44, height: 44, borderColor: 'var(--border-color)' }}
+                      style={{ width: 44, height: 44, borderColor: 'var(--mgr-border)' }}
                     />
                   )}
                   <input type="file" accept="image/*" className="form-control" onChange={(e) => setImageFile(e.target.files?.[0] || null)} />
@@ -423,7 +410,7 @@ export default function MenuPage() {
                 <span className="small fw-semibold">Variations (Sizes / Portions)</span>
                 <button
                   type="button"
-                  className="btn btn-sm btn-erp-ghost"
+                  className="btn btn-sm mgr-btn-ghost"
                   onClick={() => setItemForm({ ...itemForm, variations: [...itemForm.variations, { name: '', price: itemForm.price || 0 }] })}
                 >
                   + Add Variation
@@ -475,14 +462,13 @@ export default function MenuPage() {
             </div>
 
             <div className="d-flex justify-content-end gap-2">
-              <button type="button" className="btn btn-erp-ghost" onClick={() => setItemModal(false)}>Cancel</button>
-              <button type="submit" className="btn btn-erp-primary">Save Food Item</button>
+              <button type="button" className="btn mgr-btn-ghost" onClick={() => setItemModal(false)}>Cancel</button>
+              <button type="submit" className="btn mgr-btn-primary">Save Food Item</button>
             </div>
           </form>
-        </Modal>
+        </MgrModal>
 
-        {/* Category Modal */}
-        <Modal open={catModal} onClose={() => setCatModal(false)} title={editingCat ? 'Edit Category' : 'Add Category'}>
+        <MgrModal open={catModal} onClose={() => setCatModal(false)} title={editingCat ? 'Edit Category' : 'Add Category'}>
           <form onSubmit={saveCategory}>
             <div className="mb-3">
               <label className="form-label small fw-semibold">Category Name</label>
@@ -496,11 +482,11 @@ export default function MenuPage() {
               <input className="form-check-input" type="checkbox" checked={catForm.is_active} onChange={(e) => setCatForm({ ...catForm, is_active: e.target.checked })} id="catAct" />
               <label className="form-check-label small" htmlFor="catAct">Active</label>
             </div>
-            <button type="submit" className="btn btn-erp-primary">Save Category</button>
+            <button type="submit" className="btn mgr-btn-primary">Save Category</button>
           </form>
-        </Modal>
+        </MgrModal>
 
-        <ConfirmDialog
+        <MgrConfirmDialog
           open={Boolean(confirmDeleteItem)}
           onClose={() => setConfirmDeleteItem(null)}
           onConfirm={deleteItem}

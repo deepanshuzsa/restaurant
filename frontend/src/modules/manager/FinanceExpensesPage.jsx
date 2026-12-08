@@ -5,12 +5,14 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { formatCurrency, formatDate, getApiError } from '../../utils/format';
 import ManagerLayout from './ManagerLayout';
-import PageHeader from '../../components/common/PageHeader';
-import StatCard from '../../components/common/StatCard';
-import DataTable from '../../components/common/DataTable';
-import Modal from '../../components/common/Modal';
-import ConfirmDialog from '../../components/common/ConfirmDialog';
 import { MotionPage } from '../../components/common/MotionPrimitives';
+import {
+  Mgr3DStatCard,
+  MgrConfirmDialog,
+  MgrDataTable,
+  MgrModal,
+  MgrPageHeader,
+} from './components/MgrWidgets';
 
 export default function FinanceExpensesPage() {
   const { settings } = useAuth();
@@ -68,15 +70,17 @@ export default function FinanceExpensesPage() {
   };
 
   const expCols = [
-    { header: 'Date', render: (r) => <span className="small text-muted">{formatDate(r.expense_date)}</span> },
+    { header: 'Date', render: (r) => <span className="small" style={{ color: 'var(--mgr-text-muted)' }}>{formatDate(r.expense_date)}</span> },
     { header: 'Title', accessor: 'title', render: (r) => <span className="fw-semibold">{r.title}</span> },
-    { header: 'Category', render: (r) => <span className="erp-badge badge-slate">{r.category?.name}</span> },
+    { header: 'Category', render: (r) => <span className="mgr-badge mgr-badge-sage">{r.category?.name}</span> },
     { header: 'Method', render: (r) => <span className="text-uppercase small font-mono">{r.payment_method}</span> },
-    { header: 'Amount', render: (r) => <span className="fw-bold font-mono text-danger">{formatCurrency(r.amount, sym)}</span> },
+    { header: 'Amount', render: (r) => <span className="fw-bold font-mono" style={{ color: '#C25838' }}>{formatCurrency(r.amount, sym)}</span> },
     {
       header: 'Action',
       render: (r) => (
-        <button type="button" className="btn btn-sm btn-erp-ghost px-2 text-danger" onClick={() => setConfirmDeleteExp(r)}><Trash2 size={14} /></button>
+        <button type="button" className="mgr-icon-btn" style={{ width: 32, height: 32, color: '#C25838' }} onClick={() => setConfirmDeleteExp(r)}>
+          <Trash2 size={14} />
+        </button>
       ),
     },
   ];
@@ -84,14 +88,14 @@ export default function FinanceExpensesPage() {
   return (
     <ManagerLayout>
       <MotionPage>
-        <PageHeader
+        <MgrPageHeader
           title="Financial Overview & Expenses"
           subtitle="Accurate revenue, tax-adjusted net sales, operating profit, and expense tracking."
           breadcrumbs={[{ label: 'Manager', to: '/manager/dashboard' }, { label: 'Finance & Expenses' }]}
           actions={
             <button
               type="button"
-              className="btn btn-erp-primary btn-sm d-flex align-items-center gap-1.5"
+              className="btn mgr-btn-primary btn-sm d-inline-flex align-items-center gap-1.5"
               onClick={() => {
                 setExpForm({ expense_category_id: categories[0]?.id || '', title: '', amount: '', expense_date: new Date().toISOString().slice(0, 10), payment_method: 'cash', description: '' });
                 setExpModal(true);
@@ -104,22 +108,22 @@ export default function FinanceExpensesPage() {
 
         <div className="row g-3 mb-4">
           <div className="col-6 col-md-3">
-            <StatCard variant="gradient" loading={loading} title="Daily Sales" value={formatCurrency(overview?.daily_sales, sym)} icon={DollarSign} />
+            <Mgr3DStatCard loading={loading} theme="forest" title="Daily Sales" numericValue={overview?.daily_sales || 0} prefix={sym} decimals={2} icon={DollarSign} />
           </div>
           <div className="col-6 col-md-3">
-            <StatCard variant="featured" loading={loading} title="Monthly Gross Sales" value={formatCurrency(overview?.monthly_sales, sym)} icon={TrendingUp} subtitle={`Net Excl. Tax: ${formatCurrency(overview?.net_sales, sym)}`} />
+            <Mgr3DStatCard loading={loading} theme="gold" title="Monthly Gross Sales" numericValue={overview?.monthly_sales || 0} prefix={sym} decimals={2} icon={TrendingUp} subtitle={`Net Excl. Tax: ${formatCurrency(overview?.net_sales, sym)}`} />
           </div>
           <div className="col-6 col-md-3">
-            <StatCard variant="featured" loading={loading} title="Monthly Expenses" value={formatCurrency(overview?.monthly_expenses, sym)} icon={Receipt} accentColor="#DC4545" />
+            <Mgr3DStatCard loading={loading} theme="terracotta" title="Monthly Expenses" numericValue={overview?.monthly_expenses || 0} prefix={sym} decimals={2} icon={Receipt} />
           </div>
           <div className="col-6 col-md-3">
-            <StatCard variant="featured" loading={loading} title="Operating Profit" value={formatCurrency(overview?.operating_profit, sym)} icon={Wallet} accentColor="#16A36A" subtitle="Net Sales minus Expenses" />
+            <Mgr3DStatCard loading={loading} theme="sage" title="Operating Profit" numericValue={overview?.operating_profit || 0} prefix={sym} decimals={2} icon={Wallet} subtitle="Net Sales minus Expenses" />
           </div>
         </div>
 
-        <DataTable columns={expCols} data={expenses} loading={loading} searchPlaceholder="Search expenses..." />
+        <MgrDataTable columns={expCols} data={expenses} loading={loading} searchPlaceholder="Search expenses..." />
 
-        <Modal open={expModal} onClose={() => setExpModal(false)} title="Record Expense">
+        <MgrModal open={expModal} onClose={() => setExpModal(false)} title="Record Expense">
           <form onSubmit={saveExpense}>
             <div className="mb-2"><label className="form-label small fw-semibold">Title</label><input className="form-control" value={expForm.title} onChange={(e) => setExpForm({ ...expForm, title: e.target.value })} required /></div>
             <div className="row g-2 mb-2">
@@ -141,11 +145,11 @@ export default function FinanceExpensesPage() {
               </div>
             </div>
             <div className="mb-3"><label className="form-label small fw-semibold">Description</label><textarea className="form-control" rows={2} value={expForm.description} onChange={(e) => setExpForm({ ...expForm, description: e.target.value })} /></div>
-            <button type="submit" className="btn btn-erp-primary">Save Expense</button>
+            <button type="submit" className="btn mgr-btn-primary">Save Expense</button>
           </form>
-        </Modal>
+        </MgrModal>
 
-        <ConfirmDialog
+        <MgrConfirmDialog
           open={Boolean(confirmDeleteExp)}
           onClose={() => setConfirmDeleteExp(null)}
           onConfirm={deleteExpense}
