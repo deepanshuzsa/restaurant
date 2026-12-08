@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+@layer base {
+  .font-condensed {
+    font-family: 'Bebas Neue', 'Plus Jakarta Sans', sans-serif;
+    letter-spacing: 0.03em;
+  }
+}
