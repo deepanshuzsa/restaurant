@@ -10,6 +10,7 @@ import DataTable from '../../components/common/DataTable';
 import StatCard from '../../components/common/StatCard';
 import StatusBadge from '../../components/common/StatusBadge';
 import Modal from '../../components/common/Modal';
+import OrderReceipt from '../../components/pos/OrderReceipt';
 
 export default function PosOrdersPage() {
   const { settings } = useAuth();
@@ -132,28 +133,15 @@ export default function PosOrdersPage() {
         </form>
       </Modal>
 
-      <Modal open={Boolean(receipt)} onClose={() => setReceipt(null)} title={`Receipt • ${receipt?.invoice_number}`}>
+      <Modal open={Boolean(receipt)} onClose={() => setReceipt(null)} title={`Receipt • ${receipt?.invoice_number}`} centerTitle>
         {receipt && (
           <div>
-            <div id="printable-receipt" className="p-3 border rounded-3 bg-white text-dark">
-              <div className="text-center border-bottom pb-2 mb-2">
-                <h5 className="fw-bold mb-0">{settings?.restaurant_name || 'Aurelia Bistro'}</h5>
-                <div className="small">Invoice: {receipt.invoice_number} • Order: {receipt.order_number}</div>
-                <div className="small">{formatDateTime(receipt.created_at)}</div>
-              </div>
-              <table className="table table-sm small mb-2">
-                <tbody>
-                  {(receipt.items || []).map((it) => (
-                    <tr key={it.id}><td>{it.item_name} x {it.quantity}</td><td className="text-end">{formatCurrency(it.line_total, sym)}</td></tr>
-                  ))}
-                </tbody>
-              </table>
-              <div className="border-top pt-2 small fw-bold d-flex justify-content-between">
-                <span>Grand Total</span><span>{formatCurrency(receipt.grand_total, sym)}</span>
-              </div>
-            </div>
+            <OrderReceipt order={receipt} settings={settings} sym={sym} />
             <div className="d-flex justify-content-end gap-2 mt-3">
-              <button type="button" className="btn btn-erp-primary" onClick={() => window.print()}><Printer size={15} className="me-1" /> Print</button>
+              <button type="button" className="btn btn-erp-ghost" onClick={() => setReceipt(null)}>Close</button>
+              <button type="button" className="btn btn-erp-primary d-flex align-items-center gap-2" onClick={() => window.print()}>
+                <Printer size={15} /> Print Receipt
+              </button>
             </div>
           </div>
         )}

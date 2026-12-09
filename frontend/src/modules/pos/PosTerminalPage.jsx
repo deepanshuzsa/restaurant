@@ -25,6 +25,7 @@ import { useToast } from '../../contexts/ToastContext';
 import { formatCurrency, formatDateTime, getApiError } from '../../utils/format';
 import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
+import OrderReceipt from '../../components/pos/OrderReceipt';
 import NotificationBell from '../../components/common/NotificationBell';
 
 export default function PosTerminalPage() {
@@ -744,43 +745,10 @@ export default function PosTerminalPage() {
       </Modal>
 
       {/* Print-Friendly Receipt Modal */}
-      <Modal open={Boolean(receiptOrder)} onClose={() => setReceiptOrder(null)} title="Order Receipt & Invoice">
+      <Modal open={Boolean(receiptOrder)} onClose={() => setReceiptOrder(null)} title="Order Receipt & Invoice" centerTitle>
         {receiptOrder && (
           <div>
-            <div id="printable-receipt" className="p-3 border rounded-3 bg-white text-dark">
-              <div className="text-center border-bottom pb-2 mb-2">
-                <h5 className="fw-bold mb-0">{settings?.restaurant_name || 'Aurelia Bistro & Kitchen'}</h5>
-                <div className="small">{settings?.address} • {settings?.phone}</div>
-                <div className="small fw-semibold mt-1">INVOICE: {receiptOrder.invoice_number}</div>
-                <div className="small">Order: {receiptOrder.order_number} • {formatDateTime(receiptOrder.created_at)}</div>
-              </div>
-              <div className="small mb-2">
-                <div>Customer: {receiptOrder.customer_name}</div>
-                <div>Type: {receiptOrder.order_type?.replace('_', ' ').toUpperCase()} {receiptOrder.table ? `• Table ${receiptOrder.table.table_number}` : ''}</div>
-              </div>
-              <table className="table table-sm small mb-2">
-                <thead><tr><th>Item</th><th className="text-center">Qty</th><th className="text-end">Total</th></tr></thead>
-                <tbody>
-                  {(receiptOrder.items || []).map((it) => (
-                    <tr key={it.id}>
-                      <td>{it.item_name} {it.variation_name ? `(${it.variation_name})` : ''}</td>
-                      <td className="text-center">{it.quantity}</td>
-                      <td className="text-end">{formatCurrency(it.line_total, sym)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <div className="border-top pt-2 small">
-                <div className="d-flex justify-content-between"><span>Subtotal</span><span>{formatCurrency(receiptOrder.subtotal, sym)}</span></div>
-                {Number(receiptOrder.discount_amount) > 0 && <div className="d-flex justify-content-between"><span>Discount</span><span>-{formatCurrency(receiptOrder.discount_amount, sym)}</span></div>}
-                <div className="d-flex justify-content-between"><span>{settings?.tax_name || 'Tax'} ({receiptOrder.tax_rate}%)</span><span>{formatCurrency(receiptOrder.tax_amount, sym)}</span></div>
-                <div className="d-flex justify-content-between fw-bold fs-6 mt-1"><span>Grand Total</span><span>{formatCurrency(receiptOrder.grand_total, sym)}</span></div>
-                <div className="d-flex justify-content-between mt-1"><span>Paid ({receiptOrder.payment_status.toUpperCase()})</span><span>{formatCurrency(receiptOrder.paid_amount, sym)}</span></div>
-              </div>
-              <div className="text-center small mt-3 pt-2 border-top">
-                {settings?.invoice_footer || 'Thank you for dining with us!'}
-              </div>
-            </div>
+            <OrderReceipt order={receiptOrder} settings={settings} sym={sym} />
             <div className="d-flex justify-content-end gap-2 mt-3">
               <button type="button" className="btn btn-erp-ghost" onClick={() => setReceiptOrder(null)}>Close</button>
               <button type="button" className="btn btn-erp-primary d-flex align-items-center gap-2" onClick={() => window.print()}>
