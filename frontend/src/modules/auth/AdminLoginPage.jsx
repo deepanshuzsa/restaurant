@@ -426,7 +426,7 @@ export default function AdminLoginPage() {
         </div>
       </footer>
 
-      <Modal open={forgotOpen} onClose={() => setForgotOpen(false)} title="Reset Admin Password">
+      <Modal open={forgotOpen} onClose={() => setForgotOpen(false)} title="Reset Admin Password" centerTitle>
         <form onSubmit={handleForgot}>
           <p className="small text-muted mb-3">
             Enter your administrator email address and we will generate a password reset token.

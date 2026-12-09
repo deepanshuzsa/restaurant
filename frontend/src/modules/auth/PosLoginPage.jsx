@@ -528,7 +528,7 @@ export default function PosLoginPage() {
         </div>
       </footer>
 
-      <Modal open={forgotOpen} onClose={() => setForgotOpen(false)} title="Reset POS Cashier Password">
+      <Modal open={forgotOpen} onClose={() => setForgotOpen(false)} title="Reset POS Cashier Password" centerTitle>
         <form onSubmit={handleForgot}>
           <p className="small text-muted mb-3">
             Enter your cashier email address and we will generate a password reset token.

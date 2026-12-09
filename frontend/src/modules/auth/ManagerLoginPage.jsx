@@ -443,7 +443,7 @@ export default function ManagerLoginPage() {
         </div>
       </footer>
 
-      <Modal open={forgotOpen} onClose={() => setForgotOpen(false)} title="Reset Manager Password">
+      <Modal open={forgotOpen} onClose={() => setForgotOpen(false)} title="Reset Manager Password" centerTitle>
         <form onSubmit={handleForgot}>
           <p className="small text-muted mb-3">
             Enter your manager email address and we will generate a password reset token.

@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 
-export default function Modal({ open, onClose, title, subtitle, children, footer, size = 'md' }) {
+export default function Modal({ open, onClose, title, subtitle, children, footer, size = 'md', centerTitle = false }) {
   const reduce = useReducedMotion();
   const maxW = { sm: 420, md: 580, lg: 840, xl: 1060 }[size] || 580;
 
@@ -38,7 +38,7 @@ export default function Modal({ open, onClose, title, subtitle, children, footer
             onClick={(e) => e.stopPropagation()}
           >
             <div
-              className="px-4 py-3 border-bottom d-flex align-items-center justify-content-between"
+              className={`px-4 py-3 border-bottom d-flex align-items-center ${centerTitle ? 'justify-content-center text-center position-relative' : 'justify-content-between'}`}
               style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface-alt)' }}
             >
               <div>
@@ -51,7 +51,7 @@ export default function Modal({ open, onClose, title, subtitle, children, footer
               </div>
               <button
                 type="button"
-                className="icon-btn"
+                className={`icon-btn ${centerTitle ? 'position-absolute end-0 me-3' : ''}`}
                 style={{ width: 32, height: 32 }}
                 onClick={onClose}
                 aria-label="Close modal"
