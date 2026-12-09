@@ -34,56 +34,56 @@
   transition: background-color 450ms ease;
 }
 
-/* Panel 1: Admin Panel (Midnight Navy, Indigo, Electric Violet, Gold) */
+/* Panel 1: Admin Panel (Deep Midnight Navy, Indigo, Electric Violet, Gold) */
 .bl-login-root.ws-superadmin {
-  --ws-bg: #0B1020;
-  --ws-panel: #10172A;
-  --ws-secondary: #292C64;
+  --ws-bg: #050814;
+  --ws-panel: #080D1C;
+  --ws-secondary: #171940;
   --ws-accent: #7357F6;
   --ws-accent2: #35C6E8;
   --ws-gold: #F4B942;
-  --ws-input-bg: #121931;
+  --ws-input-bg: #0B1022;
   --ws-border: rgba(115, 87, 246, 0.48);
-  --ws-glow: rgba(115, 87, 246, 0.34);
+  --ws-glow: rgba(115, 87, 246, 0.3);
 }
 
-/* Panel 2: Restaurant Manager (Deep Forest Green, Emerald, Champagne Gold) */
+/* Panel 2: Restaurant Manager (Deep Dark Forest Green, Emerald, Champagne Gold) */
 .bl-login-root.ws-manager {
-  --ws-bg: #071612;
-  --ws-panel: #0D2720;
-  --ws-secondary: #153D32;
+  --ws-bg: #040D0A;
+  --ws-panel: #071713;
+  --ws-secondary: #0D2720;
   --ws-accent: #21866A;
   --ws-accent2: #D8B56D;
   --ws-gold: #D8B56D;
-  --ws-input-bg: #0F231D;
+  --ws-input-bg: #091B16;
   --ws-border: rgba(33, 134, 106, 0.5);
-  --ws-glow: rgba(33, 134, 106, 0.32);
+  --ws-glow: rgba(33, 134, 106, 0.28);
 }
 
-/* Panel 3: POS Cashier (Charcoal, Burgundy, Burnt Orange) */
+/* Panel 3: POS Cashier (Deep Charcoal, Dark Burgundy, Burnt Orange) */
 .bl-login-root.ws-pos {
-  --ws-bg: #120B0D;
-  --ws-panel: #18181B;
-  --ws-secondary: #4C1023;
+  --ws-bg: #0A0607;
+  --ws-panel: #100B0D;
+  --ws-secondary: #2B0914;
   --ws-accent: #EA580C;
   --ws-accent2: #881337;
   --ws-gold: #FB923C;
-  --ws-input-bg: #1F1317;
+  --ws-input-bg: #150C10;
   --ws-border: rgba(234, 88, 12, 0.48);
-  --ws-glow: rgba(234, 88, 12, 0.32);
+  --ws-glow: rgba(234, 88, 12, 0.28);
 }
 
-/* Panel 4: Kitchen Chef (Deep Charcoal, Dark Slate, Electric Orange, Ready Teal) */
+/* Panel 4: Kitchen Chef (Deep Obsidian, Dark Slate, Electric Orange, Ready Teal) */
 .bl-login-root.ws-kitchen {
-  --ws-bg: #111418;
-  --ws-panel: #1B222B;
-  --ws-secondary: #252D37;
+  --ws-bg: #080A0D;
+  --ws-panel: #0E1218;
+  --ws-secondary: #171D25;
   --ws-accent: #FF7A1A;
   --ws-accent2: #20C997;
   --ws-gold: #FFD166;
-  --ws-input-bg: #181F28;
+  --ws-input-bg: #11171F;
   --ws-border: rgba(255, 122, 26, 0.5);
-  --ws-glow: rgba(255, 122, 26, 0.3);
+  --ws-glow: rgba(255, 122, 26, 0.26);
 }
 
 /* Animated Background Wave Ribbons */
@@ -116,12 +116,12 @@
 .bl-panel {
   position: relative;
   border-radius: 26px;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--ws-secondary) 86%, transparent) 0%, color-mix(in srgb, var(--ws-panel) 95%, transparent) 55%, var(--ws-bg) 100%);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--ws-secondary) 52%, #04060B) 0%, color-mix(in srgb, var(--ws-panel) 72%, #030509) 55%, #020307 100%);
   border: 1px solid var(--ws-border);
   box-shadow:
-    0 28px 70px rgba(0, 0, 0, 0.8),
-    0 0 40px var(--ws-glow),
-    0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+    0 28px 70px rgba(0, 0, 0, 0.88),
+    0 0 36px var(--ws-glow),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
   overflow: hidden;
@@ -137,7 +137,7 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
-  opacity: 0.82;
+  opacity: 0.65;
   pointer-events: none;
 }
 
@@ -145,8 +145,8 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, var(--ws-bg) 0%, color-mix(in srgb, var(--ws-panel) 84%, transparent) 44%, color-mix(in srgb, var(--ws-bg) 28%, transparent) 100%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, transparent 32%, var(--ws-bg) 100%);
+    linear-gradient(90deg, rgba(2, 4, 9, 0.94) 0%, color-mix(in srgb, var(--ws-bg) 88%, #020409) 46%, rgba(2, 4, 9, 0.54) 100%),
+    linear-gradient(180deg, rgba(2, 4, 9, 0.72) 0%, rgba(2, 4, 9, 0.25) 38%, rgba(2, 4, 9, 0.94) 100%);
   pointer-events: none;
 }
 

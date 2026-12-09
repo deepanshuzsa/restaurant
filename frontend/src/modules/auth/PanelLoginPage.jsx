@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   BarChart3,
@@ -42,6 +42,15 @@ const WORKSPACES = [
     allowedRoles: ['super_admin'],
     targetRoute: '/admin/dashboard',
     demoEmail: 'admin@aureliaerp.com',
+    video: '/videos/admin-showcase.mp4',
+    headline: 'Enterprise Control Meets',
+    accentHeadline: 'Total Visibility.',
+    description: 'Govern users, role-based permissions, financial reports, system settings, and complete audit trails from one command center.',
+    features: [
+      { icon: ShieldCheck, title: 'Users & RBAC Governance' },
+      { icon: BarChart3, title: 'Real-Time Business Analytics' },
+      { icon: ClipboardList, title: 'Audit Logs & Settings' },
+    ],
   },
   {
     key: 'manager',
@@ -58,6 +67,15 @@ const WORKSPACES = [
     allowedRoles: ['super_admin', 'restaurant_manager'],
     targetRoute: '/manager/dashboard',
     demoEmail: 'manager@aureliaerp.com',
+    video: '/videos/manager-showcase.mp4',
+    headline: 'Seamless Floor Service Meets',
+    accentHeadline: 'Daily Precision.',
+    description: 'Coordinate floor tables, menu engineering, inventory stock, suppliers, staff attendance, and daily expenses effortlessly.',
+    features: [
+      { icon: UtensilsCrossed, title: 'Menu & Table Floor Plan' },
+      { icon: ClipboardList, title: 'Inventory & Procurement' },
+      { icon: TrendingUp, title: 'Staff & Finance Control' },
+    ],
   },
   {
     key: 'pos',
@@ -74,6 +92,15 @@ const WORKSPACES = [
     allowedRoles: ['super_admin', 'restaurant_manager', 'pos_cashier'],
     targetRoute: '/pos/terminal',
     demoEmail: 'cashier@aureliaerp.com',
+    video: '/videos/pos-showcase.mp4',
+    headline: 'Lightning-Fast Billing Meets',
+    accentHeadline: 'Zero Friction.',
+    description: 'Process dine-in, takeaway, and delivery orders in seconds with split payments, instant KOT dispatch, and GST-ready receipts.',
+    features: [
+      { icon: MonitorPlay, title: 'High-Speed Order Billing' },
+      { icon: TrendingUp, title: 'Split & Multi-Mode Pay' },
+      { icon: ClipboardList, title: 'Instant KOT & Receipts' },
+    ],
   },
   {
     key: 'kitchen',
@@ -90,6 +117,15 @@ const WORKSPACES = [
     allowedRoles: ['super_admin', 'restaurant_manager', 'kitchen_chef'],
     targetRoute: '/kitchen/display',
     demoEmail: 'chef@aureliaerp.com',
+    video: '/videos/kitchen-showcase.mp4',
+    headline: 'Live Culinary Fire Meets',
+    accentHeadline: 'Perfect Timing.',
+    description: 'Track live KOT tickets, prep timers, item-level firing status, and pass-ready dispatches across every kitchen station.',
+    features: [
+      { icon: ChefHat, title: 'Live KDS Ticket Queue' },
+      { icon: UtensilsCrossed, title: 'Station Prep Timers' },
+      { icon: ClipboardList, title: 'One-Tap Ready Dispatch' },
+    ],
   },
 ];
 
@@ -219,9 +255,10 @@ export default function PanelLoginPage({ panel = 'superadmin' }) {
         >
           {/* LEFT PANEL — VIDEO RESTAURANT SHOWCASE */}
           <div className="col-lg-6 d-flex">
-            <div className="bl-panel w-100 p-4 p-xl-5 d-flex flex-column justify-content-between position-relative" style={{ minHeight: 590 }}>
-              {/* Looping Culinary Background Video */}
+            <div className="bl-panel w-100 p-4 p-xl-4 d-flex flex-column justify-content-between position-relative" style={{ minHeight: 460 }}>
+              {/* Looping Panel-Specific Background Video */}
               <video
+                key={activeWs.video}
                 className="bl-showcase-video"
                 autoPlay
                 loop
@@ -229,7 +266,7 @@ export default function PanelLoginPage({ panel = 'superadmin' }) {
                 playsInline
                 poster="/images/chef-burger-hero.jpg"
               >
-                <source src="/videos/kitchen-showcase.mp4" type="video/mp4" />
+                <source src={activeWs.video} type="video/mp4" />
               </video>
               <div className="bl-showcase-overlay" />
 
@@ -239,8 +276,8 @@ export default function PanelLoginPage({ panel = 'superadmin' }) {
                   <GoldenLogo size={46} color={activeWs.gold} />
                   <div>
                     <div className="fw-bold font-display fs-4 lh-1">
-                      <span className="text-white">Burger </span>
-                      <span style={{ color: activeWs.accent }}>Layers</span>
+                      <span className="text-white">Restaurant </span>
+                      <span style={{ color: activeWs.accent }}>ERP</span>
                     </div>
                     <div className="d-flex align-items-center gap-2 mt-1" style={{ fontSize: '0.7rem', color: activeWs.gold, letterSpacing: '0.1em' }}>
                       <span style={{ width: 16, height: 1, background: activeWs.gold, opacity: 0.55 }} />
@@ -251,10 +288,10 @@ export default function PanelLoginPage({ panel = 'superadmin' }) {
                 </div>
 
                 {/* Main Headline */}
-                <div style={{ maxWidth: 400 }}>
+                <div style={{ maxWidth: 420 }}>
                   <h1 className="fw-bold font-display mb-3" style={{ fontSize: 'clamp(1.85rem, 2.7vw, 2.55rem)', lineHeight: 1.14 }}>
-                    Where Great Food Meets{' '}
-                    <span className="bl-gradient-text fst-italic">Smart Management.</span>
+                    {activeWs.headline}{' '}
+                    <span className="bl-gradient-text fst-italic">{activeWs.accentHeadline}</span>
                   </h1>
                   <div
                     className="mb-3"
@@ -266,18 +303,14 @@ export default function PanelLoginPage({ panel = 'superadmin' }) {
                     }}
                   />
                   <p className="small mb-0" style={{ color: '#E2E8F0', lineHeight: 1.65, fontSize: '0.88rem' }}>
-                    Experience intelligent restaurant management with powerful tools for operations, analytics, orders, and business growth.
+                    {activeWs.description}
                   </p>
                 </div>
               </div>
 
               {/* Three Translucent Feature Cards */}
               <div className="row g-2.5 position-relative mt-4" style={{ zIndex: 2 }}>
-                {[
-                  { icon: UtensilsCrossed, title: 'Smart Restaurant Operations' },
-                  { icon: BarChart3, title: 'Real-Time Business Analytics' },
-                  { icon: ClipboardList, title: 'Intelligent Order Management' },
-                ].map((feat, idx) => {
+                {activeWs.features.map((feat, idx) => {
                   const FIcon = feat.icon;
                   return (
                     <motion.div
@@ -313,37 +346,38 @@ export default function PanelLoginPage({ panel = 'superadmin' }) {
 
           {/* RIGHT PANEL — LOGIN INTERFACE */}
           <div className="col-lg-6 d-flex">
-            <div className="bl-panel w-100 p-4 p-xl-5 d-flex flex-column justify-content-between">
-              <div>
-                {/* Top Header & Online Status */}
-                <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-                  <div className="d-flex align-items-center gap-2.5">
-                    <GoldenLogo size={42} color={activeWs.gold} />
-                    <div>
-                      <div className="fw-bold font-display fs-5 lh-1">
-                        <span className="text-white">Burger </span>
-                        <span style={{ color: activeWs.accent }}>Layers</span>
-                      </div>
-                      <div style={{ fontSize: '0.67rem', color: activeWs.gold, letterSpacing: '0.09em' }} className="mt-0.5">
-                        {activeWs.title.toUpperCase()}
-                      </div>
+            <div className="bl-panel w-100 p-4 p-xl-4 d-flex flex-column justify-content-between">
+              {/* Top Header & Online Status */}
+              <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <div className="d-flex align-items-center gap-2.5">
+                  <GoldenLogo size={42} color={activeWs.gold} />
+                  <div>
+                    <div className="fw-bold font-display fs-5 lh-1">
+                      <span className="text-white">Restaurant </span>
+                      <span style={{ color: activeWs.accent }}>ERP</span>
+                    </div>
+                    <div style={{ fontSize: '0.67rem', color: activeWs.gold, letterSpacing: '0.09em' }} className="mt-0.5">
+                      {activeWs.title.toUpperCase()}
                     </div>
                   </div>
-
-                  <div
-                    className="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill"
-                    style={{
-                      background: 'rgba(16, 185, 129, 0.12)',
-                      border: '1px solid rgba(16, 185, 129, 0.35)',
-                      color: '#6EE7B7',
-                      fontSize: '0.75rem',
-                      fontWeight: 600,
-                    }}
-                  >
-                    <span className="rounded-circle pulse-live" style={{ width: 8, height: 8, background: '#10B981' }} />
-                    <span>Restaurant Online</span>
-                  </div>
                 </div>
+
+                <div
+                  className="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill"
+                  style={{
+                    background: 'rgba(16, 185, 129, 0.12)',
+                    border: '1px solid rgba(16, 185, 129, 0.35)',
+                    color: '#6EE7B7',
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                  }}
+                >
+                  <span className="rounded-circle pulse-live" style={{ width: 8, height: 8, background: '#10B981' }} />
+                  <span>Restaurant Online</span>
+                </div>
+              </div>
+
+              <div className="my-auto py-2">
 
                 {/* Already Signed-In Quick Launch */}
                 {isAlreadyAuthorized && (
@@ -365,8 +399,8 @@ export default function PanelLoginPage({ panel = 'superadmin' }) {
                   </div>
                 )}
 
-                {/* Welcome Heading */}
-                <div className="mb-3">
+                {/* Welcome Heading (Centered) */}
+                <div className="mb-4 text-center">
                   <h2 className="fw-bold font-display mb-1 text-white">Welcome Back! 👋</h2>
                   <p className="small mb-0" style={{ color: '#CBD5E1' }}>
                     Sign in to <strong style={{ color: activeWs.gold }}>{activeWs.title}</strong> workspace
@@ -453,58 +487,17 @@ export default function PanelLoginPage({ panel = 'superadmin' }) {
                 </form>
               </div>
 
-              {/* Workspace Selection */}
-              <div className="mt-4">
-                <div className="d-flex align-items-center gap-2 mb-2">
-                  <span className="flex-grow-1" style={{ height: 1, background: 'rgba(255, 255, 255, 0.14)' }} />
-                  <span className="small" style={{ color: '#CBD5E1', fontSize: '0.74rem' }}>or</span>
-                  <span className="flex-grow-1" style={{ height: 1, background: 'rgba(255, 255, 255, 0.14)' }} />
-                </div>
-
-                <div className="text-center small fw-semibold mb-2.5" style={{ color: '#F8FAFC', fontSize: '0.78rem' }}>
-                  <span style={{ color: activeWs.gold }}>✦</span> Select Your Workspace <span style={{ color: activeWs.gold }}>✦</span>
-                </div>
-
-                <div className="row g-2">
-                  {WORKSPACES.map((ws) => {
-                    const WIcon = ws.icon;
-                    const active = selectedKey === ws.key;
-                    return (
-                      <div key={ws.key} className="col-6 col-sm-3">
-                        <motion.div
-                          whileHover={reduce ? undefined : { y: -3 }}
-                          whileTap={reduce ? undefined : { scale: 0.97 }}
-                          role="button"
-                          tabIndex={0}
-                          onClick={() => selectWorkspace(ws)}
-                          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') selectWorkspace(ws); }}
-                          className="bl-role-card position-relative h-100 d-flex flex-column align-items-center justify-content-center"
-                          style={{
-                            background: ws.bg,
-                            border: `1.5px solid ${active ? ws.border : 'rgba(255, 255, 255, 0.14)'}`,
-                            boxShadow: active ? ws.glow : '0 8px 18px rgba(0, 0, 0, 0.35)',
-                          }}
-                        >
-                          {active && (
-                            <span
-                              className="position-absolute top-0 end-0 m-1.5 rounded-circle d-flex align-items-center justify-content-center"
-                              style={{ width: 16, height: 16, background: '#FFFFFF', color: ws.accent }}
-                            >
-                              <Check size={11} strokeWidth={3} />
-                            </span>
-                          )}
-                          <WIcon size={20} style={{ color: ws.iconColor }} className="mb-1.5" />
-                          <div className="fw-bold text-white" style={{ fontSize: '0.75rem', lineHeight: 1.2 }}>
-                            {ws.title}
-                          </div>
-                          <div style={{ fontSize: '0.65rem', color: '#CBD5E1' }} className="mt-0.5">
-                            {ws.subtitle}
-                          </div>
-                        </motion.div>
-                      </div>
-                    );
-                  })}
-                </div>
+              {/* Bottom Panel Switcher Strip */}
+              <div
+                className="pt-3 mt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2 small"
+                style={{ borderColor: 'rgba(255, 255, 255, 0.1)', color: '#94A3B8', fontSize: '0.76rem' }}
+              >
+                <Link to="/login" className="text-decoration-none fw-semibold" style={{ color: activeWs.gold }}>
+                  ← Switch Panel
+                </Link>
+                <span className="d-inline-flex align-items-center gap-1">
+                  <ShieldCheck size={13} style={{ color: activeWs.accent }} /> Role-Protected Access
+                </span>
               </div>
             </div>
           </div>
@@ -517,8 +510,8 @@ export default function PanelLoginPage({ panel = 'superadmin' }) {
           <div className="d-flex align-items-center gap-2 small">
             <GoldenLogo size={28} color={activeWs.gold} />
             <span className="fw-bold">
-              <span className="text-white">Burger </span>
-              <span style={{ color: activeWs.accent }}>Layers</span>
+              <span className="text-white">Restaurant </span>
+              <span style={{ color: activeWs.accent }}>ERP</span>
             </span>
             <span style={{ color: 'rgba(255,255,255,0.25)' }}>|</span>
             <span style={{ color: '#CBD5E1', fontSize: '0.78rem' }}>Smart Restaurant Management Solution</span>

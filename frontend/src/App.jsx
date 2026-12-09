@@ -3,7 +3,11 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ToastProvider } from './contexts/ToastContext';
 
-import PanelLoginPage from './modules/auth/PanelLoginPage';
+import AdminLoginPage from './modules/auth/AdminLoginPage';
+import KitchenLoginPage from './modules/auth/KitchenLoginPage';
+import ManagerLoginPage from './modules/auth/ManagerLoginPage';
+import PortalSelectPage from './modules/auth/PortalSelectPage';
+import PosLoginPage from './modules/auth/PosLoginPage';
 import BurgerLayersLanding from './modules/website/BurgerLayersLanding';
 import AdminDashboard from './modules/super-admin/AdminDashboard';
 import UsersPage from './modules/super-admin/UsersPage';
@@ -58,11 +62,12 @@ export default function App() {
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<BurgerLayersLanding />} />
-              <Route path="/admin" element={<PanelLoginPage panel="superadmin" />} />
+              <Route path="/login" element={<PortalSelectPage />} />
+              <Route path="/admin" element={<AdminLoginPage />} />
               <Route path="/superadmin" element={<Navigate to="/admin" replace />} />
-              <Route path="/manager" element={<PanelLoginPage panel="manager" />} />
-              <Route path="/pos" element={<PanelLoginPage panel="pos" />} />
-              <Route path="/kitchen" element={<PanelLoginPage panel="kitchen" />} />
+              <Route path="/manager" element={<ManagerLoginPage />} />
+              <Route path="/pos" element={<PosLoginPage />} />
+              <Route path="/kitchen" element={<KitchenLoginPage />} />
 
               {/* Panel 1: Super Admin */}
               <Route path="/admin/dashboard" element={<RoleRoute allowedRoles={['super_admin']} loginPath="/admin"><AdminDashboard /></RoleRoute>} />
