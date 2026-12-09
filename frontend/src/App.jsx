@@ -8,7 +8,6 @@ import KitchenLoginPage from './modules/auth/KitchenLoginPage';
 import ManagerLoginPage from './modules/auth/ManagerLoginPage';
 import PortalSelectPage from './modules/auth/PortalSelectPage';
 import PosLoginPage from './modules/auth/PosLoginPage';
-import BurgerLayersLanding from './modules/website/BurgerLayersLanding';
 import AdminDashboard from './modules/super-admin/AdminDashboard';
 import UsersPage from './modules/super-admin/UsersPage';
 import RolesPage from './modules/super-admin/RolesPage';
@@ -54,6 +53,16 @@ function HomeRedirect() {
   return <Navigate to={user.dashboard_route || '/'} replace />;
 }
 
+function SiteLanding() {
+  return (
+    <iframe
+      src="/site/index.html"
+      title="Karigari Restaurant"
+      style={{ width: '100%', height: '100vh', border: 0, display: 'block' }}
+    />
+  );
+}
+
 export default function App() {
   return (
     <ThemeProvider>
@@ -61,7 +70,7 @@ export default function App() {
         <AuthProvider>
           <BrowserRouter>
             <Routes>
-              <Route path="/" element={<BurgerLayersLanding />} />
+              <Route path="/" element={<SiteLanding />} />
               <Route path="/login" element={<PortalSelectPage />} />
               <Route path="/admin" element={<AdminLoginPage />} />
               <Route path="/superadmin" element={<Navigate to="/admin" replace />} />
