@@ -14,6 +14,7 @@ export default function DataTable({
   filters = null,
   dateFilter = true,
   dateField = null,
+  showSno = true,
 }) {
   const [search, setSearch] = useState('');
   const [dateFrom, setDateFrom] = useState('');
@@ -144,6 +145,11 @@ export default function DataTable({
         <table className="table table-hover align-middle mb-0">
           <thead>
             <tr>
+              {showSno && (
+                <th className="py-3 px-3" style={{ width: 64 }}>
+                  S.No.
+                </th>
+              )}
               {columns.map((col, idx) => {
                 const colKey = col.sortKey || col.accessor;
                 const isSorted = col.sortable && sortKey === colKey;
@@ -176,6 +182,11 @@ export default function DataTable({
             {loading ? (
               Array.from({ length: 5 }).map((_, r) => (
                 <tr key={r}>
+                  {showSno && (
+                    <td className="px-3 py-3">
+                      <div className="erp-skeleton" style={{ height: 14, width: 24 }} />
+                    </td>
+                  )}
                   {columns.map((__, c) => (
                     <td key={c} className="px-3 py-3">
                       <div className="erp-skeleton" style={{ height: 14, width: '78%' }} />
@@ -185,7 +196,7 @@ export default function DataTable({
               ))
             ) : paged.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="text-center py-5">
+                <td colSpan={columns.length + (showSno ? 1 : 0)} className="text-center py-5">
                   <div
                     className="d-inline-flex align-items-center justify-content-center rounded-circle mb-2"
                     style={{ width: 52, height: 52, background: 'var(--bg-surface-alt)', color: 'var(--text-muted)' }}
@@ -201,6 +212,11 @@ export default function DataTable({
             ) : (
               paged.map((row, rIdx) => (
                 <tr key={row.id || rIdx}>
+                  {showSno && (
+                    <td className="px-3 small font-mono" style={{ color: 'var(--text-muted)' }}>
+                      {(safePage - 1) * pageSize + rIdx + 1}
+                    </td>
+                  )}
                   {columns.map((col, cIdx) => (
                     <td key={cIdx} className="px-3 small">
                       {col.render

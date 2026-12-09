@@ -380,6 +380,7 @@ export function MgrDataTable({
   pageSize = 10,
   emptyTitle = 'No matching records',
   emptySubtitle = 'Try adjusting your search query or filters.',
+  showSno = true,
 }) {
   const [search, setSearch] = useState('');
   const [dateFrom, setDateFrom] = useState('');
@@ -500,6 +501,7 @@ export function MgrDataTable({
         <table className="table mgr-table align-middle">
           <thead>
             <tr>
+              {showSno && <th style={{ width: 64 }}>S.No.</th>}
               {columns.map((col) => (
                 <th key={col.header} onClick={() => handleSort(col)} style={{ cursor: col.sortable ? 'pointer' : 'default' }}>
                   <span className="d-inline-flex align-items-center gap-1">
@@ -514,12 +516,12 @@ export function MgrDataTable({
             {loading ? (
               [...Array(5)].map((_, idx) => (
                 <tr key={idx}>
-                  <td colSpan={columns.length}><div className="mgr-skeleton" style={{ height: 22 }} /></td>
+                  <td colSpan={columns.length + (showSno ? 1 : 0)}><div className="mgr-skeleton" style={{ height: 22 }} /></td>
                 </tr>
               ))
             ) : paged.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="text-center py-5">
+                <td colSpan={columns.length + (showSno ? 1 : 0)} className="text-center py-5">
                   <Inbox size={30} className="mb-2" style={{ color: 'var(--mgr-text-muted)', opacity: 0.6 }} />
                   <div className="fw-semibold">{emptyTitle}</div>
                   <div className="small" style={{ color: 'var(--mgr-text-muted)' }}>{emptySubtitle}</div>
@@ -528,6 +530,11 @@ export function MgrDataTable({
             ) : (
               paged.map((row, idx) => (
                 <tr key={row.id || idx}>
+                  {showSno && (
+                    <td className="font-mono small" style={{ color: 'var(--mgr-text-muted)' }}>
+                      {(safePage - 1) * pageSize + idx + 1}
+                    </td>
+                  )}
                   {columns.map((col) => (
                     <td key={col.header}>
                       {col.render ? col.render(row) : typeof col.accessor === 'function' ? col.accessor(row) : row[col.accessor]}
