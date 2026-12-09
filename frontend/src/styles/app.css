@@ -4,7 +4,7 @@
 
 body {
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-sans) !important;
   background-color: var(--bg-app);
   color: var(--text-primary);
   transition: background-color var(--transition-med), color var(--transition-med);
@@ -12,9 +12,13 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+button, input, select, textarea, table, th, td {
+  font-family: var(--font-sans);
+}
+
 h1, h2, h3, h4, h5, h6, .font-display {
-  font-family: var(--font-display);
-  letter-spacing: -0.025em;
+  font-family: var(--font-display) !important;
+  letter-spacing: 0.01em;
 }
 
 .font-mono {
