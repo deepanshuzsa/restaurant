@@ -584,7 +584,7 @@ export function MgrModal({ open, onClose, title, subtitle, children, size = 'md'
     <AnimatePresence>
       {open && (
         <motion.div
-          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
+          className="mgr-portal position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
           style={{
             backgroundColor: 'rgba(12, 26, 22, 0.72)',
             backdropFilter: 'blur(7px)',

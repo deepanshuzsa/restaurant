@@ -3,7 +3,8 @@
    Isolated to Super Admin Panel so Manager, POS, KDS & Website remain intact.
    ========================================================================== */
 
-.sa-shell {
+.sa-shell,
+.sa-portal {
   /* Core Brand Palette */
   --sa-navy: #10172A;
   --sa-indigo: #292C64;
@@ -45,7 +46,9 @@
 
   --sa-sidebar-w: 276px;
   --sa-sidebar-collapsed-w: 84px;
+}
 
+.sa-shell {
   min-height: 100vh;
   display: flex;
   background-color: var(--sa-bg-app);
@@ -58,7 +61,8 @@
   overflow-x: clip;
 }
 
-[data-theme='dark'] .sa-shell {
+[data-theme='dark'] .sa-shell,
+[data-theme='dark'] .sa-portal {
   --sa-bg-app: #0B1020;
   --sa-bg-lavender: #161C38;
   --sa-surface: #121931;

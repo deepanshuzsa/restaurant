@@ -5,7 +5,8 @@
    Completely isolated from Super Admin & Kitchen panels.
    ========================================================================== */
 
-.mgr-shell {
+.mgr-shell,
+.mgr-portal {
   --mgr-forest: #153D32;
   --mgr-emerald: #21866A;
   --mgr-sage: #A9C5B2;
@@ -44,7 +45,9 @@
 
   --mgr-sidebar-w: 274px;
   --mgr-sidebar-collapsed-w: 84px;
+}
 
+.mgr-shell {
   min-height: 100vh;
   display: flex;
   background-color: var(--mgr-bg-app);
@@ -56,7 +59,8 @@
   overflow-x: clip;
 }
 
-[data-theme='dark'] .mgr-shell {
+[data-theme='dark'] .mgr-shell,
+[data-theme='dark'] .mgr-portal {
   --mgr-forest: #E8F3EC;
   --mgr-emerald: #34D399;
   --mgr-bg-app: #0C1A16;

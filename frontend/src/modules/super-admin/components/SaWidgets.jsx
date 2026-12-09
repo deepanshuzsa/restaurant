@@ -744,7 +744,7 @@ export function SaModal({ open, onClose, title, subtitle, children, size = 'md' 
     <AnimatePresence>
       {open && (
         <motion.div
-          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
+          className="sa-portal position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
           style={{
             backgroundColor: 'rgba(11, 16, 32, 0.72)',
             backdropFilter: 'blur(8px)',
@@ -762,10 +762,11 @@ export function SaModal({ open, onClose, title, subtitle, children, size = 'md' 
             style={{
               maxWidth: maxW,
               maxHeight: '90vh',
-              background: 'var(--sa-surface)',
-              border: '1px solid var(--sa-border-strong)',
+              background: 'var(--sa-surface, #FFFFFF)',
+              color: 'var(--sa-text-primary, #0F172A)',
+              border: '1px solid var(--sa-border-strong, rgba(115, 87, 246, 0.28))',
               borderRadius: 22,
-              boxShadow: 'var(--sa-shadow-lg)',
+              boxShadow: 'var(--sa-shadow-lg, 0 26px 60px rgba(11, 16, 32, 0.45))',
             }}
             initial={reduce ? false : { opacity: 0, scale: 0.95, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}

@@ -664,9 +664,11 @@ export default function SuperAdminLayout({ children }) {
               />
             </div>
           </div>
-          <button type="submit" className="btn sa-btn-primary btn-sm">
-            Save Profile
-          </button>
+          <div className="d-flex justify-content-end">
+            <button type="submit" className="btn sa-btn-primary btn-sm">
+              Save Profile
+            </button>
+          </div>
         </form>
 
         <form onSubmit={changePassword}>
@@ -705,9 +707,11 @@ export default function SuperAdminLayout({ children }) {
               />
             </div>
           </div>
-          <button type="submit" className="btn sa-btn-ghost btn-sm">
-            Update Password
-          </button>
+          <div className="d-flex justify-content-end">
+            <button type="submit" className="btn sa-btn-primary btn-sm">
+              Update Password
+            </button>
+          </div>
         </form>
       </SaModal>
     </div>

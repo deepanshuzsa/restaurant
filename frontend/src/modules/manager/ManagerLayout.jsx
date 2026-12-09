@@ -555,7 +555,9 @@ export default function ManagerLayout({ children }) {
               <input className="form-control" value={profileForm.phone} onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })} />
             </div>
           </div>
-          <button type="submit" className="btn mgr-btn-primary btn-sm">Save Profile</button>
+          <div className="d-flex justify-content-end">
+            <button type="submit" className="btn mgr-btn-primary btn-sm">Save Profile</button>
+          </div>
         </form>
 
         <form onSubmit={changePassword}>
@@ -574,7 +576,9 @@ export default function ManagerLayout({ children }) {
               <input type="password" className="form-control" value={pwdForm.password_confirmation} onChange={(e) => setPwdForm({ ...pwdForm, password_confirmation: e.target.value })} required minLength={8} />
             </div>
           </div>
-          <button type="submit" className="btn mgr-btn-ghost btn-sm">Update Password</button>
+          <div className="d-flex justify-content-end">
+            <button type="submit" className="btn mgr-btn-primary btn-sm">Update Password</button>
+          </div>
         </form>
       </MgrModal>
     </div>
